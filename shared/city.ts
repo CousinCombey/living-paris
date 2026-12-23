@@ -75,6 +75,12 @@ export interface City {
   seasons?: 'north' | 'south' | 'evergreen';
   /** how a two-way road's middle is painted: "yellow" is the double yellow line of North America (the default), "white" the single white line of Europe */
   centerLine?: 'yellow' | 'white';
+  /** "sand": side streets are unpaved, as the baker and the ground colours then draw them. Main roads, tertiary and up, stay asphalt. */
+  streets?: 'paved' | 'sand';
+  /** how much of the street traffic is motorcycles, from 0 (none, the default) to 1 */
+  motorcycles?: number;
+  /** true where coconut palms grow: the baker plants them along the beach and here and there inland */
+  palms?: boolean;
   /** how numbers and times are written: "us" (the default) is °F, mph, feet and a 12-hour clock with the month first;
    * "metric" is °C, km/h, metres and a 24-hour clock with the day first. The words stay English either way. */
   units?: 'us' | 'metric';
@@ -179,6 +185,9 @@ export function check(c: any, id: string): City {
   if (c.credit !== undefined && typeof c.credit !== 'boolean') bad('"credit" is true or false');
   if (c.seaMax !== undefined && !(Array.isArray(c.seaMax) && c.seaMax.length === 2 && c.seaMax.every((v: unknown) => typeof v === 'number' && v > 0))) bad('"seaMax" is [length, beam] in metres');
   if (c.centerLine !== undefined && !['yellow', 'white'].includes(c.centerLine)) bad('"centerLine" is "yellow" or "white"');
+  if (c.streets !== undefined && !['paved', 'sand'].includes(c.streets)) bad('"streets" is "paved" or "sand"');
+  if (c.motorcycles !== undefined && !num(c.motorcycles, 0, 1)) bad('"motorcycles" is a number from 0 to 1');
+  if (c.palms !== undefined && typeof c.palms !== 'boolean') bad('"palms" is true or false');
   if (c.film !== undefined) {
     const f = c.film ?? {}, nums = (v: unknown, n: number) => Array.isArray(v) && v.length === n && v.every((q) => typeof q === 'number' && Number.isFinite(q)), rows = (v: unknown, n: number) => Array.isArray(v) && v.length > 0 && v.every((q) => nums(q, n)) && v.every((q, i) => !i || q[0] > v[i - 1][0]);
     if (!rows(f.path, 7) || !rows(f.hour, 2)) bad('"film.path" is rows of [time, x, z, dist, az, tilt, height] and "film.hour" rows of [time, hour], each later than the one before');

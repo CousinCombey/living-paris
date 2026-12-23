@@ -102,7 +102,7 @@ DEFL = {0: 2, 1: 2, 2: 2, 3: 2, 4: 2, 5: 2, 6: 1, 7: 2, 8: 1, 9: 1}
 def lanes(s, d):
     try: return max(1, min(6, int(float(s.split(';')[0]))))
     except Exception: return d
-ROADS = []
+ROADS = []; SAND, PALMS = CITY.get('streets') == 'sand', bool(CITY.get('palms'))   # sand: side streets have no pavement and no lamps
 for g, c, link, br, tn, ly, name, ln, ow, svc, ref, sw, hw, ms, lit in L['road']:
     if tn: continue
     one = ow in ('yes', '1', '-1')
@@ -114,7 +114,7 @@ for g, c, link, br, tn, ly, name, ln, ow, svc, ref, sw, hw, ms, lit in L['road']
     if c == 6: w = 3.0 if svc in ('driveway', 'parking_aisle', 'alley', 'drive-through') else 4.2
     if c == 8: w = 2.4 if hw in ('cycleway',) else 1.8
     if c == 7: w = 5.0
-    mat = {0: 'highway', 1: 'highway', 2: 'avenue', 3: 'avenue', 4: 'street', 5: 'street', 6: 'service', 7: 'plaza', 8: 'footpath', 9: 'footpath'}[c]
+    mat = {0: 'highway', 1: 'highway', 2: 'avenue', 3: 'avenue', 4: 'avenue' if SAND else 'street', 5: 'street', 6: 'service', 7: 'plaza', 8: 'footpath', 9: 'footpath'}[c]
     if hw == 'busway': mat = 'busway'
     try: lyr = int(float(ly))
     except Exception: lyr = 0
@@ -309,7 +309,7 @@ def ground_tile(tx, ty):
     P = {k: list(pieces(k)) for k in surf}
     for k in surf:
         _, cl, mat, w, _, _, one, nl, _, link, _ = ROADS[k]
-        if cl in (2, 3, 4, 5) and not link:
+        if cl in ((2, 3, 4) if SAND else (2, 3, 4, 5)) and not link:
             for c, s0 in P[k]: ribbon(ov_, c, w + (3.6 if cl < 5 else 2.6), MAT['sidewalk'], height(c[:, 0], c[:, 1]), hf=height)
     for k in surf:
         _, cl, mat, w, _, _, one, nl, _, link, _ = ROADS[k]; info = min(nl, 15) | (16 if one else 0) | (32 if link else 0)
@@ -537,7 +537,7 @@ for g, cl, mat, w, br, lyr, one, nl, name, link, lit in ROADS:
     if not is_lit:
         mp = g.interpolate(0.5, normalized=True)
         h_name = hood_at(mp.x, mp.y)
-        is_lit = (cl <= 5 and h_name in TOWNS)
+        is_lit = (cl <= (4 if SAND else 5) and h_name in TOWNS)
     if not is_lit: continue
     step = 44.0 if cl <= 3 else 56.0
     for s in np.arange(step * 0.5, g.length, step):
@@ -547,6 +547,9 @@ LIGHTS = {k: np.array(v[:1200]) for k, v in LIGHTS.items()}
 
 # Canopy areas for organic tree synthesis in woods, parks & nature reserves 
 CANOPY_DENSITY = {'wood': 18.0, 'park': 28.0, 'reserve': 34.0, 'golf': 48.0, 'scrub': 42.0, 'cemetery': 38.0}
+if PALMS: CANOPY_DENSITY['beach'] = 34.0
+# bake.json "yards": trees nobody mapped, one about every so many metres wherever a named area has open ground between its houses
+YARDS = BAKE.get('yards')
 
 def building_tile(tx, ty):
     x0, n0 = tx * TILE, ty * TILE; ox, on = x0 + 500, n0 + 500; bx = box(x0, n0, x0 + TILE, n0 + TILE)
@@ -668,19 +671,19 @@ def building_tile(tx, ty):
     for px, py, ph in OSM_TREES.get((tx, ty), []):
         pts_list.append((px - x0, py - n0, ph))
     canopy_hits = [k for k in ar_tree.query(bx, predicate='intersects') if AREAS[k][1] in CANOPY_DENSITY]
-    if canopy_hits:
+    planted = [(AREAS[k][0], AREAS[k][1], CANOPY_DENSITY[AREAS[k][1]]) for k in canopy_hits] + ([(HOODS[k][1], 'yard', float(YARDS)) for k in HTREE.query(bx, predicate='intersects')] if YARDS else [])
+    if planted:
         kill = list(bld_geoms)
-        kill += [shapely.intersection(ocean_parts[k], bx) for k in oc_tree.query(bx, predicate='intersects')]
+        kill += [shapely.intersection(ocean_parts[k], bx.buffer(40)).buffer(25 if PALMS else 0) for k in oc_tree.query(bx, predicate='intersects')]
         kill += [wt_geo[k] for k in wt_tree.query(bx, predicate='intersects')]
         kill += [ROADS[k][0].buffer(ROADS[k][3] / 2 + 2.5) for k in rd_tree.query(bx, predicate='intersects') if ROADS[k][1] <= 5]
         kill += [RUN[k][0].buffer(RUN[k][2] / 2 + 30) for k in rn_tree.query(bx, predicate='intersects')]
         kill += [RAILS[k][0].buffer(5) for k in rl_tree.query(bx, predicate='intersects')]
-        kill += [AREAS[k][0] for k in ar_tree.query(bx, predicate='intersects') if AREAS[k][1] in ('aerodrome', 'pitch', 'apron', 'beach', 'parking')]
+        kill += [AREAS[k][0] for k in ar_tree.query(bx, predicate='intersects') if AREAS[k][1] in ('aerodrome', 'pitch', 'apron', 'beach', 'parking')[:3 if PALMS else 5]]
         T4 = Affine(4, 0, x0, 0, -4, n0 + TILE)
         bm = rasterize([(g, 1) for g in kill if not g.is_empty], out_shape=(250, 250), transform=T4, dtype='u1').astype(bool) if kill else np.zeros((250, 250), bool)
         rng = np.random.default_rng((tx + 500) * 1009 + ty + 500)
-        for k in canopy_hits:
-            poly, cls = AREAS[k]; step = CANOPY_DENSITY[cls]
+        for poly, cls, step in planted:
             q = shapely.intersection(poly, bx)
             if q.is_empty or q.area < step * step * 0.4: continue
             shapely.prepare(q)
@@ -704,13 +707,16 @@ def building_tile(tx, ty):
             if len(pts_list) >= 3200: break
 
     pts = np.array(pts_list, 'f4') if pts_list else np.zeros((0, 3), 'f4')
-    tr = np.zeros((len(pts), 4), 'i2')
+    tr = np.zeros((len(pts), 4), 'i2'); palm = np.zeros(len(pts), bool)
+    if PALMS and len(pts):      # nearly every tree by the sea, one in eight elsewhere
+        sea = shapely.intersection(big_ocean, bx.buffer(300)); pick = np.random.default_rng((tx + 100) * 77 + ty).random(len(pts))
+        palm = pick < (np.where(shapely.dwithin(sea, shapely.points(pts[:, 0] + x0, pts[:, 1] + n0), 260), .9, .12) if not sea.is_empty else .12); pts[palm, 2] = 8 + pick[palm] * 6 + pts[palm, 2] * .3
     if len(pts):
         z = height(pts[:, 0] + x0, pts[:, 1] + n0)
         tr[:, 0] = np.clip(np.round((pts[:, 0] - 500) * Q), -32767, 32767)
         tr[:, 1] = np.clip(np.round(z * Q), -32767, 32767)
         tr[:, 2] = np.clip(np.round(-(pts[:, 1] - 500) * Q), -32767, 32767)
-        tr[:, 3] = np.clip(np.round(pts[:, 2] * 10), 20, 350)
+        tr[:, 3] = np.clip(np.round(pts[:, 2] * 10), 20, 350) * np.where(palm, -1, 1)      # below zero: a palm
         tr = tr[np.random.default_rng((tx + 100) * 1000 + ty + 100).permutation(len(tr))]
     li = LIGHTS.get((tx, ty)); la = np.zeros((0, 4), 'i2')
     if li is not None and len(li):

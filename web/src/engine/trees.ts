@@ -54,6 +54,32 @@ export function treeGeometry(detail: number): THREE.BufferGeometry {
   const r = new THREE.BufferGeometry(); r.setAttribute('position', new THREE.BufferAttribute(out, 3)); return r;
 }
 
+/** A coconut palm. Points of the trunk are metres across and 0 to 1 up; points of a leaf are metres from the crown, with 100 added to y to tell them apart. */
+export function palmGeometry(fine: boolean): THREE.BufferGeometry {
+  const o: number[] = [], S = fine ? 5 : 3, up = fine ? 5 : 2, leaves = fine ? 13 : 7, seg = fine ? 5 : 2, quad = (a: number[], b: number[], c: number[], d: number[]) => o.push(...a, ...b, ...c, ...a, ...c, ...d);
+  const ring = (i: number, k: number) => { const y = i / up, r = 0.2 - 0.08 * y + (i ? 0 : 0.08), a = (k / S) * Math.PI * 2; return [Math.cos(a) * r, y, Math.sin(a) * r]; };
+  for (let i = 0; i < up; i++) for (let k = 0; k < S; k++) quad(ring(i, k), ring(i, k + 1), ring(i + 1, k + 1), ring(i + 1, k));
+  for (let n = 0; n < leaves; n++) {
+    const a = n * 2.39996, lift = 1.15 - 1.5 * (n / leaves), L = 3.6 + 0.5 * Math.sin(n * 5.1), ca = Math.cos(a), sa = Math.sin(a);
+    const rib = (t: number, side: number) => { const r = L * (t - 0.22 * t * t * (1 - lift * 0.4)), w = side * 0.62 * Math.sin(Math.PI * Math.min(1, t * 0.86 + 0.1)), y = L * (lift * t - 0.95 * t * t) * 0.62 - Math.abs(w) * 0.55; return [ca * r - sa * w, 100 + y, sa * r + ca * w]; };
+    for (let i = 0; i < seg; i++) { const t = i / seg, u = (i + 1) / seg; quad(rib(t, 0), rib(u, 0), rib(u, 1), rib(t, 1)); quad(rib(t, 0), rib(t, -1), rib(u, -1), rib(u, 0)); }
+  }
+  return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(o, 3));
+}
+const PALM = COMMON_VERT + /* glsl */ `attribute vec4 inst; varying vec3 vW; varying float vR; varying float vLeaf;
+void main(){
+  vec4 I=inst*32767.; float r=fract(sin(dot(I.xz,vec2(.129898,.78233)))*43758.5453), H=-I.w*.1, a=r*40.; vec3 p=position; vLeaf=step(50.,p.y); vR=r; p.y-=100.*vLeaf;
+  float y=vLeaf>.5?1.:p.y; mat2 R=mat2(cos(a),-sin(a),sin(a),cos(a)); p.xz=R*p.xz; vec2 lean=R*vec2(.04+.13*fract(r*7.),0.)*H*y*y;
+  vec3 q=vec3(p.xz.x,p.y*mix(H,1.,vLeaf)+H*vLeaf,p.xz.y); q.xz+=lean; float far=length(p.xz)*vLeaf; q+=vec3(sin(uTime*1.4+I.x*.02+far),.6*sin(uTime*2.1+a+far*2.),cos(uTime*1.1+I.z*.02))*.045*far; q.x+=sin(uTime*.9+r*9.)*.012*H*y*y;
+  vec4 w=modelMatrix*vec4(I.xyz*.0625+q,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
+export const palmMaterial = new THREE.ShaderMaterial({ uniforms: { ...U }, vertexShader: PALM, side: THREE.DoubleSide, fragmentShader: COMMON_FRAG + /* glsl */ `varying vec3 vW; varying float vR; varying float vLeaf;
+void main(){
+  vec3 N=normalize(cross(dFdx(vW),dFdy(vW))); if(dot(N,cameraPosition-vW)<0.) N=-N; if(vLeaf>.5) N=normalize(N+vec3(0.,.7,0.));
+  vec3 alb=vLeaf>.5?mix(vec3(.13,.20,.06),vec3(.22,.27,.09),fract(vR*13.7)):vec3(.36,.31,.25)*(.85+.2*step(.5,fract(vW.y*2.2)));
+  vec3 c=lit(alb,N,vW,vLeaf>.5?.95:.8); c+=alb*uSunCol*pow(max(dot(normalize(vW-cameraPosition),uSunDir),0.),3.)*.5*vLeaf; c+=vec3(1.,.72,.42)*alb*uLamps*.05;
+  if(uXray>.01) c=mix(c,c*.25,uXray); gl_FragColor=vec4(fog(c,vW,cameraPosition),1.); }` });
+export const palmDepth = new THREE.ShaderMaterial({ uniforms: { ...U }, vertexShader: PALM, side: THREE.DoubleSide, fragmentShader: 'void main(){}', colorWrite: false });
+
 export const lampMaterial = new THREE.ShaderMaterial({
   uniforms: { ...U }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   vertexShader: COMMON_VERT + `uniform float uPx; varying float vA; void main(){ vec4 w=modelMatrix*vec4(position.xyz,1.); w.y+=7.5; vec4 mv=viewMatrix*w; gl_Position=projectionMatrix*mv; float s=2.4/(uPx*-mv.z); gl_PointSize=clamp(s,1.6,22.); vA=min(1.,s/1.6); }`,

@@ -1,0 +1,99 @@
+{
+ "v": 1,
+ "id": "lome",
+ "name": "Lomé",
+ "title": "Living Lomé",
+ "region": "Lomé and its suburbs",
+ "description": "A miniature Lomé, Togo's capital between the lagoon and the Gulf of Guinea, under its real sky.",
+ "tz": "Africa/Lome",
+ "center": {"lat": 6.1375, "lon": 1.2255},
+ "bounds": {"south": 6.04, "west": 1.12, "north": 6.27, "east": 1.37},
+ "sea": [5.8, 0.95, 6.22, 1.6],
+ "air": {"lat": 6.17, "lon": 1.25, "nm": 40},
+ "airport": {
+  "icao": "DXXX",
+  "iata": "LFW",
+  "name": "Lomé–Tokoin (Gnassingbé Eyadéma)",
+  "lat": 6.1656,
+  "lon": 1.2545,
+  "groundM": 22,
+  "geoidM": 25,
+  "runways": [
+   ["04", 6.15513, 1.24569, "22", 6.17634, 1.2626]
+  ]
+ },
+ "streets": "sand",
+ "motorcycles": 1,
+ "palms": true,
+ "seasons": "evergreen",
+ "centerLine": "white",
+ "units": "metric",
+ "view": {
+  "open": {"x": -885, "z": 940, "dist": 3400, "az": 330, "tilt": 22},
+  "openPhone": {"x": -885, "z": 940, "dist": 4400, "az": 330, "tilt": 26}
+ },
+ "places": [
+  ["Independence Square", {"x": -1074, "z": 918, "dist": 1100, "az": 330, "tilt": 26}],
+  ["Whole city", {"x": 719, "z": -3041, "dist": 24000, "az": 0, "tilt": 50}],
+  ["Grand Marché & cathedral", {"x": 144, "z": 1327, "dist": 1100, "az": 340, "tilt": 34}],
+  ["The beach", {"x": 1162, "z": 1250, "dist": 1300, "az": 50, "tilt": 16}],
+  ["Port of Lomé", {"x": 6586, "z": -276, "dist": 4200, "az": 20, "tilt": 28}],
+  ["Lagoon of Bè", {"x": 387, "z": -166, "dist": 2600, "az": 20, "tilt": 30}],
+  ["Airport", {"x": 3210, "z": -3483, "dist": 5200, "az": 300, "tilt": 34}],
+  ["University of Lomé", {"x": -1384, "z": -4258, "dist": 2600, "az": 0, "tilt": 38}],
+  ["Kégué stadium", {"x": 1660, "z": -7133, "dist": 1500, "az": 20, "tilt": 34}],
+  ["Agoè", {"x": -2269, "z": -10119, "dist": 3200, "az": 0, "tilt": 38}],
+  ["Baguida", {"x": 11235, "z": -2709, "dist": 3000, "az": 0, "tilt": 28}],
+  ["Presidency", {"x": -343, "z": -6082, "dist": 1500, "az": 0, "tilt": 34}]
+ ],
+ "labels": {
+  "water": [
+   ["Gulf of Guinea", 2158, 4147, 60],
+   ["Bè lagoon", 2092, -1338, 16],
+   ["Lac Ouest", -2136, 66, 10],
+   ["Lac Est", 5567, -2278, 10],
+   ["Port of Lomé", 6785, -111, 18]
+  ],
+  "squares": "^(Place de l.Ind[ée]pendance|Place )"
+ },
+ "text": {
+  "searchHint": "Try “Grand Marché”, “Tokoin”, “Hôtel 2 Février” or “Agoè”.",
+  "welcome": "The sun, the sky and the weather are Lomé's own, right now. Aircraft and ships appear when a volunteer receiver hears one, which is rare here. Moto-taxis and cars are simulated, and so are the SOTRAL buses, which follow their real lines.",
+  "about": "No bus here reports its position, so SOTRAL's buses are simulated: they follow the company's real lines, but not real trips. Moto-taxis and cars stand for typical traffic. Aircraft and ships are real when they show, and few volunteers listen for them in Togo.",
+  "form": "Footprints are OpenStreetMap, Google and Microsoft, and most heights are measured from satellite (Google, 2023, give or take a storey). Roofs, colours, windows, street lamps, yard trees and palms are stylised.",
+  "buildingCore": "Form: footprint from OpenStreetMap, Google or Microsoft; height from Google Open Buildings 2.5D (2023)",
+  "buildingRest": "Form: footprint from OpenStreetMap, Google or Microsoft; height from Google Open Buildings 2.5D (2023)",
+  "vehicles": {
+   "bus": "SOTRAL bus (simulated)"
+  },
+  "layers": {
+   "bus": "SOTRAL buses (simulated)",
+   "traffic": "Moto-taxis & cars",
+   "sea": "Ships",
+   "infra": "Satellites overhead"
+  },
+  "groups": {
+   "Harbor & sky": "Sea & sky"
+  },
+  "layersOff": ["rail", "commuter", "stations", "transitalerts", "groundwater", "buoys", "marine", "weatheralerts", "cameras", "roads", "speed", "construction", "bikes", "ev", "crashes", "counters", "sports", "stage", "culture", "community", "venues", "art", "311", "dev", "meetings", "outages", "safety"],
+  "more": ["Click a bus and choose Ride along to follow a SOTRAL line across the city.", "The time panel sets the light to any hour: try the beach at sunset.", "Side streets are sand here, as about 97% of those surveyed in OpenStreetMap are."],
+  "credits": [
+   "Buildings: © ",
+   ["OpenStreetMap contributors", "https://www.openstreetmap.org/copyright"],
+   " (ODbL), ",
+   ["Google Open Buildings", "https://sites.research.google/gr/open-buildings/"],
+   " (CC BY 4.0) and Microsoft, by way of ",
+   ["Overture Maps", "https://overturemaps.org/"],
+   ". Heights: Google Open Buildings 2.5D Temporal (CC BY 4.0). Streets, bus lines and districts: OpenStreetMap. Elevation: Mapzen Terrain Tiles on AWS Open Data. Aircraft: ",
+   ["adsb.fi", "https://adsb.fi/"],
+   " and ",
+   ["adsb.lol", "https://adsb.lol/"],
+   " (ODbL). Weather: ",
+   ["Open-Meteo", "https://open-meteo.com/"],
+   " (CC BY 4.0). Science: ",
+   ["iNaturalist", "https://www.inaturalist.org/"],
+   " and CelesTrak. "
+  ],
+  "standing": "An independent experiment. Not affiliated with or endorsed by any data provider. Not for navigation, safety or travel decisions."
+ }
+}

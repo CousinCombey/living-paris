@@ -48,6 +48,10 @@ Then check what it guessed:
 - **`seasons`.** How leaves and grass follow the year. Left out, trees leaf in spring, turn in October and stand bare in winter, on
   a calendar tuned on Boston. `"south"` is the same calendar six months on, for a temperate city south of the equator.
   `"evergreen"` keeps trees in leaf and grass green all year, for a place without a leafless winter.
+- **`streets`.** `"sand"` is for a place where side streets are unpaved: sandy ground, no lane paint, pavements or kerb lamps, and few cars.
+  OpenStreetMap's tertiary roads then become the paved avenues. Left out, every street is paved.
+- **`motorcycles`.** From 0 to 1, how many of the simulated street vehicles are motorcycles with a rider. Left out, none.
+- **`palms`.** `true` draws palms along the beach and mixes some in with the trees inland.
 - **`units`.** How numbers and times are written. Left out (`"us"`): °F, mph, feet, knots and a 12-hour clock with the month
   first. `"metric"`: °C, km/h, metres and a 24-hour clock with the day first ("Thursday 10 December, 10:31"). The words stay English.
 
@@ -76,6 +80,7 @@ Three optional files make the bake better. Add them when you want to, and bake a
 | `bake.json` → `"gtfs": [addresses]` | Transit lines drawn on the map, from each agency's static GTFS zip. Vehicles then follow them. |
 | `bake.json` → `"landmarks": [[regex, style, tint]]` | Materials for named buildings. Styles: wood, brick, brownstone, stone, concrete, glass, industrial, civic, structure, modern, monument (churches and arches: tall arched windows, floodlit at night), palace. A tint of `null` keeps the roof the data gives. |
 | `bake.json` → `"parts": true` | Draws OpenStreetMap's building parts (towers, naves, domes) in place of the plain footprint they belong to. |
+| `bake.json` → `"yards": metres` | Plants a tree about every so many metres among houses, for a place whose garden trees nobody has mapped. These trees are not real records, so say so in the city's texts. |
 | `areas.geojson` | Named neighborhoods as polygons with a `name`. They label the map and mark where streets are lit and built up. `bake.json` → `"dense"` can limit that to some of them. Without the file, the 2.5 km about the centre is one area named after the city. |
 
 A place with an official 3D model or LiDAR can have its own recipe instead, as `cities/<id>/bake.sh`; Boston's is the example.

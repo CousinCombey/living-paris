@@ -1,0 +1,17 @@
+{
+  "osm": "https://download.geofabrik.de/africa/togo-latest.osm.pbf",
+  "gtfs": [],
+  "yards": 34,
+  "landmarks": [
+    [
+      "^(Cathédrale|Église Saint-Augustin)",
+      "monument",
+      7
+    ],
+    [
+      "^(Nouvelle Présidence|Parlement|Palais de Justice)",
+      "palace",
+      9
+    ]
+  ]
+}

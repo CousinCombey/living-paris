@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { COMMON_FRAG, U } from './env.ts';
+import { STREET_CARS } from './ground.ts';
+import { CITY } from '../../../shared/city.ts';
 
 /**
  * Street cars as models. Still representative traffic, not real vehicles: each follows the rule ground.ts paints by
@@ -46,6 +48,25 @@ function model(sp: Spec) {
 const car = model(CAR), van = model(VAN);
 const base = { position: new THREE.Float32BufferAttribute(car.p, 3), pos2: new THREE.Float32BufferAttribute(van.p, 3), col: new THREE.Float32BufferAttribute(car.c, 4), glow: new THREE.Float32BufferAttribute(car.g, 1), index: new THREE.Uint16BufferAttribute(car.idx, 1) };
 
+/** A motorcycle and its rider, and the same with a passenger: a moto-taxi at work. Boxes, two metres long; the passenger's are folded away in the first. */
+function moto(two: boolean) {
+  const p: number[] = [], c: number[] = [], g: number[] = [], idx: number[] = [], skin = '#3b261b', cloth = '#23262d';
+  const box = (x: number, y: number, z: number, w: number, h: number, l: number, hex: string, tint = 0, glow = 0) => {
+    const k = new THREE.Color(hex), o = p.length / 3; for (const dy of [0, h]) for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { p.push(x + (sx * w) / 2, y + dy, z + (sz * l) / 2); c.push(k.r, k.g, k.b, tint); g.push(glow); }
+    for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; idx.push(o + i, o + j, o + 4 + j, o + i, o + 4 + j, o + 4 + i); } idx.push(o + 4, o + 5, o + 6, o + 4, o + 6, o + 7);
+  };
+  for (const z of [-0.64, 0.6]) { const o = p.length / 3, k = new THREE.Color(tyre); for (const x of [-0.055, 0.055]) for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; p.push(x, 0.3 + Math.cos(a) * 0.3, z + Math.sin(a) * 0.3); c.push(k.r, k.g, k.b, 0); g.push(0); } for (let i = 0; i < 8; i++) { const j = (i + 1) % 8; idx.push(o + i, o + j, o + 8 + j, o + i, o + 8 + j, o + 8 + i); } for (const s of [0, 8]) for (let i = 1; i < 7; i++) idx.push(o + s, o + s + i, o + s + i + 1); }
+  box(0, 0.36, 0.02, 0.2, 0.3, 0.86, trim); box(0, 0.64, -0.24, 0.27, 0.18, 0.44, '#ffffff', 1); box(0, 0.68, 0.3, 0.25, 0.09, 0.72, tyre); box(0, 0.56, 0.62, 0.2, 0.1, 0.34, '#ffffff', 1); box(0, 0.3, -0.58, 0.09, 0.7, 0.1, trim); box(0, 0.98, -0.48, 0.64, 0.05, 0.06, trim);
+  box(0, 0.8, -0.66, 0.16, 0.15, 0.06, '#ffffff', 0, 2); box(0, 0.66, 0.8, 0.13, 0.08, 0.05, '#7a0a08', 0, 3);
+  const person = (z: number, k: number, reach: number) => { const q = (x: number, y: number, dz: number, w: number, h: number, l: number, hex: string, t = 0, gl = 0) => box(x * k, k ? y : 0.7, z + dz * k, w * k, h * k, l * k, hex, t, gl);
+    for (const s of [-0.17, 0.17]) { q(s, 0.62, -0.16, 0.14, 0.17, 0.46, cloth); q(s, 0.3, -0.32, 0.12, 0.4, 0.14, cloth); q(s * 1.35, 1.08, -0.2, 0.09, 0.1, reach, '#ffffff', 1, 4); }
+    q(0, 0.78, 0.04, 0.4, 0.56, 0.25, '#ffffff', 1, 4); q(0, 1.38, 0.0, 0.18, 0.2, 0.19, skin); q(0, 1.48, 0.02, 0.25, 0.16, 0.27, '#ffffff', 1); };
+  person(0.08, 1, 0.5); person(0.5, two ? 1 : 0, 0.34); return { p, c, g, idx };
+}
+const solo = moto(false), pair = moto(true);
+const bike = { position: new THREE.Float32BufferAttribute(solo.p, 3), pos2: new THREE.Float32BufferAttribute(pair.p, 3), col: new THREE.Float32BufferAttribute(solo.c, 4), glow: new THREE.Float32BufferAttribute(solo.g, 1), index: new THREE.Uint16BufferAttribute(solo.idx, 1) };
+const MOTOS = CITY.motorcycles ?? 0;
+
 const VS = /* glsl */ `precision highp float; uniform float uTime,uTraffic;
 attribute vec3 pos2; attribute vec4 col; attribute float glow; attribute vec4 iA,iB,iC,iD;
 varying vec3 vW; varying vec4 vC; varying float vG; varying vec3 vPaint; varying float vY;
@@ -55,17 +76,34 @@ void main(){
   // the same numbers as the traffic block of ground.ts: change one, change the other
   float m=iD.x, ln=iD.y, info=iC.w, hw=iC.z, n=max(1.,floor(mod(info,16.)+.5)), one=step(15.5,mod(info,32.));
   float lw=(hw*2.-(m>31.5?2.4:m>30.5?1.6:2.))/n, dir=one>.5?1.:(ln>=n*.5?1.:-1.);
-  float spd=(m>31.5?24.:m>30.5?10.:7.5)*(.9+.2*h11(ln+3.)), gap=m>31.5?42.:m>30.5?38.:74., den=uTraffic*(m>31.5?.95:m>30.5?.7:.42);
+  float spd=(m>31.5?24.:m>30.5?10.:7.5)*(.9+.2*h11(ln+3.)), gap=m>31.5?42.:m>30.5?38.:74., den=uTraffic*(m>31.5?.95:m>30.5?.7:${STREET_CARS}), jit=.4;
+  ${'' /* motorcycles keep their own spacing, two files to a lane on avenues; ground.ts does not paint them, they are too small to see where the models stop */}
+#ifdef MOTO
+  float file=step(.25,fract(iD.y))*2.-1.; ln=floor(iD.y); spd=(m>31.5?17.:m>30.5?10.5:6.)*(.85+.3*h11(ln*2.+file+5.)); gap=26.; jit=.2; den=min(.92,uTraffic*(m>31.5?.7:m>30.5?1.:.6)*float(${MOTOS.toFixed(3)})*1.25); dir=one>.5?1.:(ln>=n*.5?1.:-1.);
+#endif
   float sA=dir*iA.w-uTime*spd, sB=dir*iB.w-uTime*spd, c0=floor(min(sA,sB)/gap), t=-1., cell=c0;
   // a stretch is shorter than the least spacing, so at most one of two slots has its car on it
-  for(int k=0;k<2;k++){ float c=c0+float(k), sc=(c+.5)*gap-(h11(c*3.7+ln)-.5)*gap*.4, tt=(sc-sA)/(sB-sA); if(tt>=0.&&tt<1.&&h21(vec2(c+ln*17.,floor(info)+7.))<den){ t=tt; cell=c; } }
+  for(int k=0;k<2;k++){ float c=c0+float(k), sc=(c+.5)*gap-(h11(c*3.7+ln)-.5)*gap*jit, tt=(sc-sA)/(sB-sA); if(tt>=0.&&tt<1.&&h21(vec2(c+ln*17.,floor(info)+7.))<den){ t=tt; cell=c; } }
   if(t<0.){ gl_Position=vec4(2.,2.,2.,1.); return; }
-  float big=step(.93,h11(cell+9.)); vec3 lp=mix(position,pos2,big);
+  float big=step(.93,h11(cell+9.));
+#ifdef MOTO
+  big=step(.62,h11(cell+9.));
+#endif
+  vec3 lp=mix(position,pos2,big);
   vec3 f=normalize(iB.xyz-iA.xyz)*dir, rt=normalize(vec3(-f.z,0.,f.x)), up=cross(rt,f);
-  float off=(ln+.5)*lw-lw*n*.5; vec3 ctr=mix(iA.xyz,iB.xyz,t)+vec3(iC.x,0.,iC.y)*off; ctr.y+=off*mix(iD.z,iD.w,t); // a wide road follows the ground's cross slope
+  float off=(ln+.5)*lw-lw*n*.5;
+#ifdef MOTO
+  off+=file*lw*.23+(h11(cell*2.3+file)-.5)*lw*.24;
+#endif
+  vec3 ctr=mix(iA.xyz,iB.xyz,t)+vec3(iC.x,0.,iC.y)*off; ctr.y+=off*mix(iD.z,iD.w,t); // a wide road follows the ground's cross slope
   vec4 w=modelMatrix*vec4(ctr+rt*lp.x+up*(lp.y+.04)-f*lp.z,1.); vW=w.xyz; vC=col; vG=glow; vY=lp.y;
   vec3 cc=h11(cell*7.3)<.24?vec3(.82):h11(cell*5.1)<.35?vec3(.12,.13,.15):h11(cell*2.9)<.4?vec3(.42,.44,.47):mix(vec3(.36,.07,.06),vec3(.10,.17,.32),step(.5,h11(cell*1.7)));
-  vPaint=mix(cc,vec3(.86,.86,.84),big*.8); gl_Position=projectionMatrix*viewMatrix*w; }`;
+  vPaint=mix(cc,vec3(.86,.86,.84),big*.8);
+#ifdef MOTO
+  float s1=h11(cell*(glow>3.5?4.3:7.3)+file*3.+position.z*step(3.5,glow)*0.), s2=h11(cell*3.1+floor(position.z+.75)*7.);
+  vPaint=glow>3.5?(s2<.2?vec3(.62,.12,.05):s2<.38?vec3(.75,.50,.06):s2<.56?vec3(.05,.17,.42):s2<.76?vec3(.70,.68,.62):vec3(.04,.26,.13)):(s1<.4?vec3(.42,.03,.02):s1<.65?vec3(.02,.05,.20):vec3(.03));
+#endif
+  gl_Position=projectionMatrix*viewMatrix*w; }`;
 const FS = COMMON_FRAG + /* glsl */ `varying vec3 vW; varying vec4 vC; varying float vG; varying vec3 vPaint; varying float vY;
 void main(){
   vec3 N=normalize(cross(dFdx(vW),dFdy(vW))), V=normalize(cameraPosition-vW); if(dot(N,V)<0.) N=-N;
@@ -76,7 +114,7 @@ void main(){
   float L=max(uLamps,uWet*.35); if(g==2.) c+=vec3(1.,.93,.78)*(L*6.+.12); else if(g==3.) c+=vec3(1.,.05,.02)*(L*3.+.1);
   if(uXray>.01) c=mix(c,c*.3,uXray);
   gl_FragColor=vec4(fog(c,vW,cameraPosition),1.); }`;
-const material = new THREE.ShaderMaterial({ uniforms: { ...U }, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide });   // the triangles are wound either way: the normal comes from the screen
+const material = new THREE.ShaderMaterial({ uniforms: { ...U }, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide }), bikeMaterial = new THREE.ShaderMaterial({ uniforms: { ...U }, defines: { MOTO: 1 }, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide });   // the triangles are wound either way: the normal comes from the screen
 
 type Ribbons = [pos: Int16Array, attr: Uint8Array, index: ArrayLike<number>] | undefined;
 /** One instance for each lane of each stretch of street in a tile's road ribbons (as tools/bake/bake.py `ribbon` lays them), about a tile centre. Null when there is no street. */
@@ -99,8 +137,13 @@ export function trafficMesh(parts: Ribbons[]): THREE.Mesh | null {
     }
   }
   if (!D.length) return null;
-  const g = new THREE.InstancedBufferGeometry(); for (const k of ['position', 'pos2', 'col', 'glow'] as const) g.setAttribute(k, base[k]); g.setIndex(base.index);
-  g.setAttribute('iA', new THREE.InstancedBufferAttribute(new Float32Array(A), 4)); g.setAttribute('iB', new THREE.InstancedBufferAttribute(new Float32Array(B), 4)); g.setAttribute('iC', new THREE.InstancedBufferAttribute(new Float32Array(C), 4)); g.setAttribute('iD', new THREE.InstancedBufferAttribute(new Float32Array(D), 4));
-  g.instanceCount = D.length / 4; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 40, 0), 760);
-  const mesh = new THREE.Mesh(g, material); mesh.renderOrder = 10; mesh.matrixAutoUpdate = false; return mesh;
+  const lay = (shape: typeof base, m: THREE.ShaderMaterial, rows: number[][]) => {
+    const g = new THREE.InstancedBufferGeometry(); for (const k of ['position', 'pos2', 'col', 'glow'] as const) g.setAttribute(k, shape[k]); g.setIndex(shape.index);
+    for (const [i, k] of ['iA', 'iB', 'iC', 'iD'].entries()) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(rows[i]), 4));
+    g.instanceCount = rows[3].length / 4; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 40, 0), 760);
+    const mesh = new THREE.Mesh(g, m); mesh.renderOrder = 10; mesh.matrixAutoUpdate = false; return mesh;
+  };
+  const mesh = lay(base, material, [A, B, C, D]);
+  if (MOTOS) { const twice = (r: number[], lane = false) => { const o = [...r]; for (let i = 0; i < r.length; i += 4) if (D[i] > 30) o.push(r[i], r[i + 1] + (lane ? 0.5 : 0), r[i + 2], r[i + 3]); return o; }; mesh.add(lay(bike, bikeMaterial, [twice(A), twice(B), twice(C), twice(D, true)])); }   // a second file of them on avenues only; a side street has one
+  return mesh;
 }
