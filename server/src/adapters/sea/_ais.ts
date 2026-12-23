@@ -6,6 +6,9 @@ import { CITY } from '../../../../shared/city.ts';
 /** The water ships are followed on: [south, west, north, east]. A city names it in city.json (the harbor and its approaches); without that, its bounds. */
 export const SEA: readonly [number, number, number, number] = CITY.sea ?? [CITY.bounds.south, CITY.bounds.west, CITY.bounds.north, CITY.bounds.east];
 
+/** A declared size the city's water cannot take is bad data: forget the size instead of drawing a liner on a river. */
+export const fits = (st: Static, max = CITY.seaMax): Static => (max && ((st.length ?? 0) > max[0] || (st.beam ?? 0) > max[1]) ? { ...st, length: undefined, beam: undefined } : st);
+
 export interface Static { name?: string; type?: number; length?: number; beam?: number; dest?: string; call?: string; imo?: number; draught?: number; t?: number }
 export interface Fix { mmsi: string; lat: number; lon: number; sog?: number; cog?: number; hdg?: number; nav?: number; t: number }
 
@@ -61,7 +64,7 @@ export class Fleet {
     if (!/^[2-7]\d{8}$/.test(f.mmsi)) return; // ships only: no shore stations, aids, SAR aircraft or beacons
     const [s, w, n, e] = SEA;
     if (!(f.lat >= s && f.lat <= n && f.lon >= w && f.lon <= e)) return;
-    const st = this.statics.get(f.mmsi) ?? {}, c = shipClass(st);
+    const st = fits(this.statics.get(f.mmsi) ?? {}), c = shipClass(st);
     const priv = (c.class === 'pleasure' || c.class === 'sailing' || !st.type) && !((st.length ?? 0) >= 24);
     const still = f.nav === 1 || f.nav === 5 || (f.sog ?? 0) < 0.3, knots = f.sog != null && f.sog < 102 ? f.sog : undefined;
     const hdg = f.hdg != null && f.hdg < 360 ? f.hdg : f.cog != null && f.cog < 360 && (knots ?? 0) > 0.5 ? f.cog : undefined;

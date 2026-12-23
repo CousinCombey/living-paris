@@ -9,7 +9,8 @@ import { check, CITY, ENGINE } from '../shared/city.ts';
 import { phenology, sunMoon } from '../web/src/engine/sky.ts';
 import { toLat, toLon, toX, toZ } from '../shared/geo.ts';
 import { Path, aircraftModel, skyY } from '../web/src/live/fleet.ts';
-import { decodeHeight, decodeTile } from '../web/src/engine/codec.ts';
+import { along } from '../web/src/ui/film.ts';
+import { decodeHeight, decodeTile, waterAxis, waterGrid } from '../web/src/engine/codec.ts';
 import { LAYERS, layerOfEvent } from '../web/src/live/layers.ts';
 
 describe('registry', async () => {
@@ -76,7 +77,23 @@ describe('files', () => {
     for (const s of [undefined, 'north', 'south', 'evergreen']) expect(ok(s)).toBe(true);
     for (const s of ['tropical', 'South', true, '']) expect(ok(s)).toBe(false);
   });
+  it('takes a film that can be played, or none', () => {
+    const base = JSON.parse(readFileSync(join(ROOT, 'cities/seattle/city.json'), 'utf8')), film = { path: [[0, 0, 0, 900, 0, 20, 0], [9, 50, 0, 900, 0, 20, 0]], hour: [[0, 17]], snow: [1, 4], lights: [2, 6, 0, 0], sleigh: { from: [0, 0, 300], to: [900, 0, 300], at: [5, 9], size: 5 }, globe: { x: 0, z: 0, r: 500, az: 0, tilt: 11, at: [9, 20] }, say: [[1, 3, 'Snow']], end: 'Happy holidays' };
+    const ok = (f: unknown) => { try { check({ ...base, film: f }, 'seattle'); return true; } catch { return false; } };
+    expect(ok(undefined)).toBe(true); expect(ok(film)).toBe(true); expect(ok({})).toBe(false); expect(ok(null)).toBe(false);
+    for (const wrong of [{ path: [] }, { path: [[0, 0, 0, 0, 0, 20, 0]] }, { path: [film.path[1], film.path[0]] }, { globe: { ...film.globe, at: [5, 9] } }, { globe: { ...film.globe, r: 0 } }, { snow: [4, 1] }, { lights: [6, 6, 0, 0] }, { sleigh: { ...film.sleigh, at: [9, 9] } }, { say: [[3, 1, 'x']] }, { end: ['a'] }]) expect(ok({ ...film, ...wrong })).toBe(false);
+  });
   it('credits the engine and the list of cities by https addresses', () => { for (const u of [ENGINE.repo, ENGINE.world[1]]) expect(new URL(u).protocol).toBe('https:'); });
+});
+
+describe('film', () => {
+  const keys = [[0, 0, 5], [4, 10, 5], [6, 40, 5], [10, 30, 9]];
+  it('passes every key, holds the ends and never overshoots', () => {
+    for (const k of keys) along(keys, k[0]).forEach((v, i) => expect(v).toBeCloseTo(k[i + 1], 9));
+    expect(along(keys, -5)).toEqual([0, 5]); expect(along(keys, 99)).toEqual([30, 9]); expect(along([[0, 7]], 3)).toEqual([7]);
+    for (let t = 0; t <= 10; t += 0.05) { const [a, b] = along(keys, t); expect(a).toBeGreaterThanOrEqual(-1e-9); expect(a).toBeLessThanOrEqual(40 + 1e-9); expect(b).toBeGreaterThanOrEqual(5 - 1e-9); if (t <= 6) expect(b).toBeCloseTo(5, 9); }
+  });
+  it('moves without a jolt at a key', () => { for (const t of [4, 6]) { const e = 1e-4, v = (a: number, b: number) => (along(keys, b)[0] - along(keys, a)[0]) / e; expect(Math.abs(v(t - e, t) - v(t, t + e))).toBeLessThan(0.02); } });
 });
 
 describe('sky', () => {
@@ -120,4 +137,12 @@ describe('renderer portability', () => {
   it('avoids shader features that Direct3D emulates slowly or inexactly', () => { expect(src).not.toMatch(/flat varying/); expect(src).not.toMatch(/exp2\(/); });
   it('keeps the default display mode free of extra passes', async () => { const { MODES } = await import('../web/src/engine/modes.ts'); expect(MODES.default).toEqual({ id: 'default', edges: null, overlay: false, mono: false }); for (const [id, m] of Object.entries(MODES)) { expect(m.id).toBe(id); if (m.edges) { for (const c of [...m.edges.line, ...m.edges.back]) { expect(c).toBeGreaterThanOrEqual(0); expect(c).toBeLessThanOrEqual(1); } expect(m.edges.keep).toBeLessThan(1); } } });
   it('orders quality tiers sensibly', async () => { const { SETTINGS, TIERS } = await import('../web/src/engine/device.ts'); for (let i = 1; i < TIERS.length; i++) { const a = SETTINGS[TIERS[i - 1]], b = SETTINGS[TIERS[i]]; expect(b.maxPx).toBeGreaterThan(a.maxPx); expect(b.city).toBeGreaterThan(a.city); expect(b.budget).toBeGreaterThan(a.budget); } expect(SETTINGS.high.refl && SETTINGS.high.ao).toBe(true); });
+});
+
+describe('water', () => {
+  // one tile, positions in sixteenths of a metre about its centre: a river 100 m wide running east to west across it
+  const p = new Int16Array([-8000, 0, -800, 0, 8000, 0, -800, 0, 8000, 0, 800, 0, -8000, 0, 800, 0]), g = waterGrid(p, [0, 1, 2, 0, 2, 3]);
+  const wet = (x: number, z: number) => Math.abs(x) < 500 && Math.abs(z) < 500 && g[Math.floor((z + 500) / 10) * 100 + Math.floor((x + 500) / 10)] === 1;
+  it('knows where a tile is wet', () => { expect(wet(0, 0)).toBe(true); expect(wet(300, 45)).toBe(true); expect(wet(0, 80)).toBe(false); expect(g.reduce((a, b) => a + b, 0)).toBe(1000); });
+  it('lays a boat along the river, from the quay too', () => { expect(waterAxis(wet, 0, 0)).toBeCloseTo(90); expect(waterAxis(wet, 120, 62)).toBeCloseTo(90); expect(waterAxis((x) => Math.abs(x) < 50, 0, 0)! % 180).toBeCloseTo(0); expect(waterAxis(wet, 0, 200)).toBeNull(); });
 });

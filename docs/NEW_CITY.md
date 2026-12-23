@@ -38,6 +38,13 @@ Then check what it guessed:
   near a border. If you widen the bounds, check the extract still contains them.
 - **`airport.geoidM`.** The geoid height at the airport, in metres. Left at 0, aircraft are drawn a few tens of metres too high or low.
 - **`sea`.** `[south, west, north, east]` of the water you want ships on. Left out, the bounds are used.
+- **`seaMax`.** `[length, beam]` in metres of the largest vessel that water takes, for a river or a canal. A ship that declares
+  more has bad data: it is kept, drawn at the default size, and its panel shows no size. Paris uses the size of the Seine's locks.
+- **`centerLine`.** `"white"` paints a two-way road's middle as Europe does, one white line. Left out, it is North America's double yellow.
+- **`film`.** A one-minute Christmas film over the live city, started with the snowflake button or X. It gives the camera's `path`, the
+  `hour`, when `snow` falls and settles, where the tree `lights` spread from, the `sleigh`, the captions (`say`), the greeting (`end`) and
+  the piece of the city that ends up in the snow `globe`: a landmark about 0.6 of the globe's radius tall reads best. The fields are
+  described in `shared/city.ts`; `cities/paris/city.json` has one. Left out, there is no button.
 - **`seasons`.** How leaves and grass follow the year. Left out, trees leaf in spring, turn in October and stand bare in winter, on
   a calendar tuned on Boston. `"south"` is the same calendar six months on, for a temperate city south of the equator.
   `"evergreen"` keeps trees in leaf and grass green all year, for a place without a leafless winter.
@@ -67,10 +74,20 @@ Three optional files make the bake better. Add them when you want to, and bake a
 | File | What it adds |
 |---|---|
 | `bake.json` → `"gtfs": [addresses]` | Transit lines drawn on the map, from each agency's static GTFS zip. Vehicles then follow them. |
-| `bake.json` → `"landmarks": [[regex, style, tint]]` | Materials for named buildings. Styles: wood, brick, brownstone, stone, concrete, glass, industrial, civic, structure, modern. |
+| `bake.json` → `"landmarks": [[regex, style, tint]]` | Materials for named buildings. Styles: wood, brick, brownstone, stone, concrete, glass, industrial, civic, structure, modern, monument (churches and arches: tall arched windows, floodlit at night), palace. A tint of `null` keeps the roof the data gives. |
+| `bake.json` → `"parts": true` | Draws OpenStreetMap's building parts (towers, naves, domes) in place of the plain footprint they belong to. |
 | `areas.geojson` | Named neighborhoods as polygons with a `name`. They label the map and mark where streets are lit and built up. `bake.json` → `"dense"` can limit that to some of them. Without the file, the 2.5 km about the centre is one area named after the city. |
 
 A place with an official 3D model or LiDAR can have its own recipe instead, as `cities/<id>/bake.sh`; Boston's is the example.
+
+Paris is a second example, built from a national survey that has no 3D model. Its recipe writes a building table
+(`<G>/overture/building.parquet`) with three extra columns the baker reads when they are there: `style` (one of the styles
+above), `tint` (the roof: 4 zinc, 7 tile, 8 slate) and `roof` (`flat`, `pitched`, `mansard` or `hipped`). Mansard roofs get
+dormers and chimney stacks. Two more optional files sit in the same folder: `models.pkl`, shapes no footprint can give
+(a lattice tower, a glass pyramid), and `decks.pkl`, the surveyed height of every bridge and viaduct.
+
+`BAKE_JOBS=5 npm run bake` limits the bake to five cores. To try a change on a few tiles first, run the baker by hand with a
+box of tile numbers: `python tools/bake/bake.py <G> <OUT> -2,-1,1,2`.
 
 ## 3. Run it
 
@@ -140,6 +157,11 @@ warning that coincides with fallen-tree reports. A city without the file runs fi
 ## 7. Words, pictures and tests
 
 - **`city.json` → `places`, `labels`, `text`**: saved views, names on the water, the search hint, credits, and who runs it.
+  Where the usual words are not true for your place, `text` can replace them: `welcome` (the first line of the welcome card),
+  `about` (what follows the description in About), `vehicles` (what a moving thing is called, by kind), `layers` (a layer's
+  name, by id), `groups` (a group's name) and `layersOff` (ids of layers you have nothing for, left out of the panel).
+- **Icons.** Every icon of the interface and of the map marks comes from one family, Solar Icons by 480 Design (CC BY 4.0,
+  credited in About). `tools/dev/icons.mjs` holds the table of which icon does what and writes `web/src/ui/icons.ts`.
 - **`boot.svg`**: the skyline drawn on the loading screen. Without it there is a plain horizon.
 - **`static/media/`**: `poster.jpg`, `social.jpg` (1200×630, the link preview) and `preview.mp4`, shown where the 3D scene cannot run.
   `node tools/dev/social.mjs <still.png>` makes `social.jpg` from a screenshot, with your title and description on it.

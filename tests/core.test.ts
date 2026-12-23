@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createServer } from 'node:http';
 import { localTime, csv, defineAdapter, distM, ical, plain, redact, ts, xmlAll } from '../server/src/core/adapter.ts';
 import { GridIndex } from '../server/src/core/spatial.ts';
+import { fits } from '../server/src/adapters/sea/_ais.ts';
 import { Store } from '../server/src/core/store.ts';
 import { Runner } from '../server/src/core/runtime.ts';
 import { Db } from '../server/src/core/db.ts';
@@ -17,6 +18,7 @@ describe('helpers', () => {
   });
   it('reads CSV with quotes, commas and newlines', () => expect(csv('a,b\r\n"x, ""y""","1\n2"\n')).toEqual([{ a: 'x, "y"', b: '1\n2' }]));
   it('reads folded iCal', () => { const [e] = ical('BEGIN:VEVENT\r\nSUMMARY:Long\r\n  name\\, yes\r\nDTSTART:20261201T000000Z\r\nEND:VEVENT'); expect(e.summary).toBe('Long name, yes'); expect(e.start).toBe(Date.UTC(2026, 11, 1)); });
+  it('forgets a ship size the water cannot take', () => { const max: [number, number] = [185, 18]; expect(fits({ length: 180, beam: 30 }, max)).toEqual({ length: undefined, beam: undefined }); expect(fits({ length: 186, beam: 10 }, max).length).toBeUndefined(); expect(fits({ length: 185, beam: 18 }, max)).toEqual({ length: 185, beam: 18 }); expect(fits({ name: 'x' }, max)).toEqual({ name: 'x' }); expect(fits({ length: 300, beam: 40 }, [400, 60]).length).toBe(300); });
   it('strips markup', () => { expect(plain('<b>Hi</b><script>x()</script> &amp; bye')).toBe('Hi & bye'); expect(xmlAll('<a x="1">q</a><a/>', 'a').length).toBe(2); });
   it('redacts personal details but not ordinary words', () => { expect(redact('call 617-555-1234 or a@b.co')).toBe('call [phone] or [email]'); expect(redact('REGATTA on the plate glass')).toBe('REGATTA on the plate glass'); expect(redact('license plate: 4ABC12')).toContain('[plate]'); });
 });

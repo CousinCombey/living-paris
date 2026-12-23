@@ -1,3 +1,32 @@
+# Living Paris
+
+**A miniature Paris that runs on the real city's data, from Versailles to Roissy.** Planes, boats and Vélib' docks are live. The Seine
+follows its gauges, and the light and the weather are the ones over the city now.
+
+Built on [Living Boston](https://github.com/RealMithrandir/living-boston) by [Philip Anderson](https://pja.fyi). Part of [Living World](https://world.pja.fyi).
+
+- **Paris's own data.** Official IGN buildings and bridge heights, OpenStreetMap streets and trees, and 25 sources that need no key.
+  They are all listed in [DATA_SOURCES.md](cities/paris/DATA_SOURCES.md), with their licences and limits.
+- **What is not live.** Métro, RER, Transilien and tram trains follow the published timetable. The cars are simulated.
+- **Its own look.** New water, roofs, boats, cars, map marks and interface.
+- **Christmas.** Press `X`, or the snowflake button: snow falls on the city and it ends up in a snow globe.
+
+To run it (Node 22; the first bake downloads the open data and needs about 6 GB of disk and 6 GB of memory):
+
+```sh
+git clone https://github.com/CousinCombey/living-paris && cd living-paris
+npm ci
+echo CITY=paris > .env
+npm run bake
+npm run dev       # http://localhost:5173
+```
+
+Icons: [Solar Icons](https://www.figma.com/community/file/1166831539721848736) by 480 Design, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+The rest of this page is the original Living Boston README.
+
+---
+
 # Living Boston
 
 **A miniature Boston that runs on the real city's data.** Trains, buses, ships and planes move where they really are.

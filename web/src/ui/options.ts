@@ -1,5 +1,5 @@
 import type { Engine } from '../engine/engine.ts';
-import { h } from './dom.ts';
+import { h, svg } from './dom.ts';
 
 /** The building whose panel carries the display options control, as the SHA-256 of its id. */
 const AT = '584997619da0929759304de3ebf02ad5196dd67d71cfc6d23e1884998e7e7dcd';
@@ -20,7 +20,7 @@ export class DisplayOptions {
     try {
       if (this.last[0] !== id) this.last = [id, hex(await digest(id)) === AT];
       if (!this.last[1] || !current() || this.panel.querySelector('.pm')) return;
-      this.panel.append(h('button', { class: 'pm', type: 'button', 'aria-label': 'Display options', onclick: () => void this.flip(id) }, String.fromCodePoint(0x1f407)));
+      this.panel.append(h('button', { class: 'pm', type: 'button', 'aria-label': 'Display options', onclick: () => void this.flip(id) }, svg('eye', 16)));
     } catch { /* no control, nothing else changes */ }
   }
   private async flip(id: string) {

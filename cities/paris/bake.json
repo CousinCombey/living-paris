@@ -1,0 +1,17 @@
+{
+  "osm": "https://download.geofabrik.de/europe/france/ile-de-france/ile-de-france-latest.osm.pbf",
+  "gtfs": [],
+  "parts": true,
+  "landmarks": [
+    [
+      "^(Cathédrale|Basilique|Panthéon$|Église|Chapelle|Sainte-Chapelle|Arc de Triomphe$|Collégiale)",
+      "monument",
+      null
+    ],
+    [
+      "^(Palais (du Louvre|Royal|Bourbon|du Luxembourg|de Justice de Paris|Brongniart|Galliera|de l'Élysée|de la Légion|de Chaillot|de la découverte)|Hôtel (des Invalides|de la Monnaie|de [Vv]ille$)|Grand Palais|Petit Palais|Conciergerie|Musée d'Orsay|Opéra Garnier|Institut de France|Bourse de Commerce|École [Mm]ilitaire|Gare (du Nord|de Lyon|de l'Est|Saint-Lazare)$|Mairie d|Château d)",
+      "palace",
+      null
+    ]
+  ]
+}

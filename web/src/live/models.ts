@@ -55,16 +55,62 @@ function cruise() { const b = new B(); hull(b, 100, 13, 5, '#f4f3ee'); for (let 
 function tug() { const b = new B(); hull(b, 28, 10, 3.2, '#23262b', 0.2); b.box(0, 3.2, 0, 7, 3, 12, '#a33f2c', { tint: 0.5 }).box(0, 6.2, -2, 5, 2.8, 5.5, '#efe9dc').box(0, 7, -2, 5.1, 1.1, 5.2, glass, { glow: 1 }).box(0, 6, 4, 2, 4, 2, '#23262b'); b.box(0, 9, -1, 0.3, 4, 0.3, '#ddd').box(0, 13, -1, 0.6, 0.6, 0.6, '#fff', { glow: 6 }); return b; }
 function sail() { const b = new B(); hull(b, 14, 4, 1.3, '#f2efe6'); b.box(0, 1.3, 1, 2.4, 0.8, 5, '#d8c9a8'); b.box(0, 1.3, -0.6, 0.25, 17, 0.25, '#ddd'); b.fin([[0.05, 2.6, 0], [0.05, 17.5, -0.4], [0.5, 2.6, 6.2]], '#f7f4ea', 0); b.fin([[-0.05, 16, -0.8], [-0.4, 1.8, -6.4], [-0.1, 2.2, -0.8]], '#f1ede0', 0.25); return b; }
 function boat() { const b = new B(); hull(b, 20, 6, 2, '#f0ede4', 0.35); b.box(0, 2, 1, 4.2, 2.2, 8, '#f4f1e9').box(0, 2.7, 0.8, 4.3, 0.9, 7.6, glass, { glow: 1 }).box(0, 4.2, 1.6, 3, 1.2, 4, '#e6e2d6'); b.box(0, 5.4, 1, 0.2, 2.2, 0.2, '#ddd').box(0, 7.5, 1, 0.5, 0.5, 0.5, '#fff', { glow: 6 }); return b; }
+/** River craft, for a city whose water is a river or a canal: long, low and narrow, made to pass under bridges. */
+function riverboat() {   // an excursion boat: a glazed saloon the length of the hull, an open deck of seats above it
+  const b = new B(), L = 60, W = 11; hull(b, L, W, 1.5, '#ffffff', 0.85, 0.13); b.box(0, 1.5, 1.5, W - 0.6, 0.3, L - 8, '#e9e7e0');
+  b.box(0, 1.8, 2, W - 1.6, 2.3, L - 17, glass, { glow: 1 }); for (let z = -19; z <= 23; z += 3.5) b.box(0, 1.8, z, W - 1.5, 2.3, 0.24, white);
+  b.box(0, 4.1, 2, W - 1, 0.24, L - 15, white); for (const s of [-1, 1]) { b.box(s * (W / 2 - 0.62), 4.34, 2, 0.1, 0.5, L - 15.5, '#cfd3d6'); b.box(s * (W / 2 - 0.56), 3.98, 2, 0.22, 0.12, L - 17, '#fff3d6', { glow: 7 }); }
+  for (let z = -13; z <= 21; z += 2.1) for (const x of [-2.5, 2.5]) b.box(x, 4.34, z, 3.7, 0.42, 0.8, '#ffffff', { tint: 1 });
+  b.box(0, 4.34, -18.6, 4.4, 2.1, 4.2, white, { tx: 0.25, tz: 0.3 }).box(0, 4.95, -18.7, 4.5, 0.95, 3.8, glass, { glow: 1 }); b.box(0, 6.44, -18.6, 0.2, 2.2, 0.2, '#ddd').box(0, 8.6, -18.6, 0.45, 0.4, 0.45, '#fff', { glow: 6 });
+  b.box(-W / 2 + 0.7, 4.4, -20.5, 0.35, 0.35, 0.5, '#f00', { glow: 4 }).box(W / 2 - 0.7, 4.4, -20.5, 0.35, 0.35, 0.5, '#0f0', { glow: 5 }); b.box(0, 1.8, L / 2 - 4.6, W - 2.4, 1, 0.15, '#cfd3d6'); return b;
+}
+function rivercruise() {   // a river cruise ship: two decks of cabins, a sun deck, a low wheelhouse forward
+  const b = new B(), L = 125, W = 11.4; hull(b, L, W, 2, '#ffffff', 0.9, 0.09); b.box(0, 2, 4, W - 0.3, 0.3, L - 14, '#e8e6df');
+  for (let i = 0; i < 2; i++) { const y = 2.3 + i * 2.6; b.box(0, y, 6, W - 0.7, 2.6, L - 26, white).box(0, y + 0.7, 6, W - 0.62, 1.25, L - 29, glass, { glow: 7 }); for (let z = -42; z <= 54; z += 3.2) b.box(0, y + 0.6, z, W - 0.58, 1.45, 0.55, white); }
+  b.box(0, 2.3, -45.5, W - 1.5, 5.2, 4, glass, { glow: 7, tz: 0.6 }); b.box(0, 7.5, 5.5, W - 0.5, 0.25, L - 24, '#b9c4c9'); for (const s of [-1, 1]) b.box(s * (W / 2 - 0.4), 7.75, 5.5, 0.1, 0.95, L - 25, '#cfd3d6');
+  b.box(0, 9.3, 16, 8, 0.16, 20, '#f7f5ef'); for (const z of [7, 25]) for (const x of [-3.7, 3.7]) b.box(x, 7.75, z, 0.16, 1.55, 0.16, '#cfd3d6');
+  for (let z = 32; z <= 56; z += 2.6) for (const x of [-3, 3]) b.box(x, 7.75, z, 0.75, 0.3, 1.9, '#ffffff', { tint: 0.8 });
+  b.box(0, 7.75, -36, 5, 1.9, 4.6, white, { tx: 0.3, tz: 0.4 }).box(0, 8.3, -36.1, 5.1, 0.85, 4.2, glass, { glow: 1 }); b.box(0, 9.65, -36, 0.2, 2.4, 0.2, '#ddd').box(0, 12, -36, 0.5, 0.4, 0.5, '#fff', { glow: 6 });
+  b.box(-W / 2 + 0.6, 7.8, -38, 0.4, 0.4, 0.6, '#f00', { glow: 4 }).box(W / 2 - 0.6, 7.8, -38, 0.4, 0.4, 0.6, '#0f0', { glow: 5 }); return b;
+}
+function launch() {   // a river launch: a small cabin forward, an open cockpit and a bench aft
+  const b = new B(), L = 12, W = 3.8; hull(b, L, W, 0.9, '#ffffff', 0.9, 0.3); b.box(0, 0.9, 0.4, W - 0.5, 0.1, L - 2.6, '#cdbf9f');
+  b.box(0, 1, -1.3, W - 1, 1.2, 4.2, white, { tx: 0.15, tz: 0.25 }).box(0, 1.45, -1.35, W - 0.94, 0.55, 3.8, glass, { glow: 1 }).box(0, 2.2, -1.3, W - 0.9, 0.09, 4.3, white);
+  for (const s of [-1, 1]) b.box(s * (W / 2 - 0.4), 1, 3.3, 0.12, 0.42, 3.8, white); b.box(0, 1, 4.9, W - 1.1, 0.38, 0.5, '#ffffff', { tint: 1 });
+  b.box(0, 2.29, -1.3, 0.09, 0.8, 0.09, '#ddd').box(0, 3.1, -1.3, 0.2, 0.18, 0.2, '#fff', { glow: 6 }); b.box(-W / 2 + 0.6, 2.3, -2.6, 0.16, 0.16, 0.24, '#f00', { glow: 4 }).box(W / 2 - 0.6, 2.3, -2.6, 0.16, 0.16, 0.24, '#0f0', { glow: 5 }); return b;
+}
+function barge() {   // a self-propelled barge: a long covered hold, the wheelhouse and the skipper's home aft, the car on the roof
+  const b = new B(), L = 80, W = 9.5, H = L - 26; hull(b, L, W, 2.2, '#ffffff', 0.9, 0.08); b.box(0, 2.2, 0, W - 0.2, 0.14, L - 4, '#55585c'); b.box(0, 2.3, -6, W - 2, 0.9, H, '#2f3236');
+  for (let i = 0; i < 9; i++) b.box(0, 3.2, -6 - H / 2 + (i + 0.5) * (H / 9), W - 2.1, 0.5, H / 9 - 0.25, i % 2 ? '#6f7f86' : '#7d8d93', { tx: 1.6 });
+  b.box(0, 2.3, L / 2 - 11.5, W - 2.4, 2.5, 9.5, white).box(0, 3.2, L / 2 - 11.5, W - 2.32, 0.9, 8.8, glass, { glow: 1 }); b.box(0, 4.8, L / 2 - 14.2, 4.2, 2.2, 3.6, white, { tx: 0.2, tz: 0.25 }).box(0, 5.4, L / 2 - 14.3, 4.3, 0.95, 3.2, glass, { glow: 1 });
+  b.box(1.3, 4.8, L / 2 - 9.2, 1.7, 0.55, 3.9, '#a3362c').box(1.3, 5.35, L / 2 - 9.1, 1.5, 0.45, 2, glass); b.box(0, 2.34, -L / 2 + 5.5, 3, 0.9, 2, '#3b3e42'); b.box(0, 2.3, -L / 2 + 3.2, 0.18, 3.2, 0.18, '#ddd').box(0, 5.5, -L / 2 + 3.2, 0.4, 0.4, 0.4, '#fff', { glow: 6 });
+  b.box(-2.3, 6.2, L / 2 - 14.2, 0.35, 0.35, 0.5, '#f00', { glow: 4 }).box(2.3, 6.2, L / 2 - 14.2, 0.35, 0.35, 0.5, '#0f0', { glow: 5 }); return b;
+}
 function fishing() { const b = new B(); hull(b, 24, 7, 2.6, '#2d5f6e', 0.3); b.box(0, 2.6, -4, 4.6, 3.4, 6, '#efe9dc').box(0, 4.2, -4.2, 4.7, 1.1, 5.7, glass, { glow: 1 }); for (const s of [-2.4, 2.4]) b.box(s, 2.6, 6, 0.3, 8, 0.3, '#c9b27a'); b.box(0, 10.2, 6, 5.2, 0.3, 0.3, '#c9b27a'); b.box(0, 6, -4, 0.25, 6, 0.25, '#ddd').box(0, 12, -4, 0.6, 0.6, 0.6, '#fff', { glow: 6 }); return b; }
 function heli() { const b = new B(); b.tube(0, [[-5, 0.2, 2], [-4, 1.1, 2.1], [-1.5, 1.5, 2.4], [1.5, 1.3, 2.5], [3, 0.5, 2.9], [8, 0.18, 3.2]], 8, (i) => (i === 1 ? glass : '#e7e4dc'), { tint: (i) => (i > 2 ? 0.8 : 0.2) }); b.fin([[0, 3.1, 6.8], [0, 4.8, 8], [0, 4.8, 8.6], [0, 2.8, 8.2]], '#ddd', 1); b.box(0, 3.8, 0, 0.4, 0.8, 0.4, dark); b.box(0, 4.5, 0, 0.35, 0.1, 13.5, '#50555a').box(0, 4.5, 0, 13.5, 0.1, 0.35, '#50555a'); for (const s of [-1.1, 1.1]) b.box(s, 0.2, -0.5, 0.2, 0.2, 5.5, dark).box(s, 0.3, -1.5, 0.15, 0.9, 0.15, dark).box(s, 0.3, 1, 0.15, 0.9, 0.15, dark); b.box(0, 1.1, 0, 0.5, 0.3, 0.5, '#f33', { glow: 6 }); return b; }
 function ga() { const b = new B(); b.tube(0, [[-4, 0.25, 1.4], [-3.6, 0.6, 1.5], [-1, 0.75, 1.8], [1, 0.55, 1.8], [4.2, 0.14, 1.9]], 7, white, { tint: (i) => (i > 1 ? 0.5 : 0) }); for (const s of [-1, 1]) b.flat(s > 0 ? [[0, 2.5, -1.3], [0, 2.5, 0.3], [5.4, 2.7, 0.2], [5.4, 2.7, -1]] : [[0, 2.5, -1.3], [-5.4, 2.7, -1], [-5.4, 2.7, 0.2], [0, 2.5, 0.3]], 0.15, '#e8e6df'); b.flat([[-1.7, 2, 3.4], [-1.7, 2, 4.2], [1.7, 2, 4.2], [1.7, 2, 3.4]], 0.1, '#e8e6df'); b.fin([[0, 1.9, 3], [0, 3.4, 4], [0, 3.4, 4.4], [0, 1.9, 4.3]], white, 1); b.box(0, 1.35, -4.1, 1.9, 0.1, 0.1, dark); b.box(0, 2.8, 0, 0.3, 0.2, 0.3, '#f33', { glow: 6 }); return b; }
-export const MODELS: Record<string, { geo: THREE.BufferGeometry; len: number }> = Object.fromEntries(Object.entries({
+/** Father Christmas, larger than life so he reads from across the river; forward is -Z like everything else. */
+function sleigh() {
+  const b = new B(), red = '#b3151c', gold = '#d9a441', brown = '#5a3a22'; b.box(0, 1.1, 0.4, 2.5, 1.0, 4.6, red, { tx: -0.25, tz: -0.3 }); b.box(0, 2.0, 2.6, 2.7, 1.5, 0.5, red, { tz: 0.1, dz: 0.3 }); b.box(0, 1.9, -2.0, 2.4, 0.9, 0.4, red, { dz: -0.4 }); b.box(0, 2.05, 0.4, 2.95, 0.14, 4.9, gold, { glow: 7 });
+  for (const s of [-1.1, 1.1]) { b.box(s, 0.2, 0, 0.2, 0.2, 6.2, gold); b.box(s, 0.4, -3.3, 0.2, 0.9, 0.25, gold, { dz: -0.5 }); for (const z of [-1.4, 1.6]) b.box(s, 0.35, z, 0.16, 0.9, 0.16, gold); }
+  b.box(0, 2.0, 1.7, 2.0, 1.9, 1.7, brown, { tx: 0.5, tz: 0.4 }); b.box(-0.45, 3.5, 1.6, 0.7, 0.6, 0.7, '#2c7a46').box(0.45, 3.45, 1.8, 0.6, 0.8, 0.6, gold);
+  b.box(0, 2.0, -0.3, 1.5, 1.5, 1.2, red, { tx: 0.3, tz: 0.2 }); b.box(0, 3.4, -0.35, 0.75, 0.75, 0.75, '#e9b796'); b.box(0, 3.15, -0.7, 0.8, 0.6, 0.35, white); b.box(0, 4.1, -0.35, 0.85, 0.18, 0.85, white); b.box(0, 4.25, -0.35, 0.7, 0.8, 0.7, red, { tx: 0.3, tz: 0.3, dz: 0.25 }); b.box(0, 5.0, -0.1, 0.25, 0.25, 0.25, white); for (const s of [-0.85, 0.85]) b.box(s, 2.6, -0.9, 0.4, 0.4, 1.3, red);
+  b.box(0, 1.6, -2.75, 0.5, 0.5, 0.4, '#fff', { glow: 2 }); return b;
+}
+function reindeer() {
+  const b = new B(), fur = '#8a5b34', pale = '#d8c3a5', horn = '#c9ad82'; b.tube(0, [[-1.5, 0.2, 2.0], [-1.2, 0.5, 2.0], [0, 0.52, 1.95], [1.1, 0.5, 2.0], [1.45, 0.15, 2.1]], 8, fur); b.box(0, 2.2, -1.5, 0.45, 1.2, 0.55, fur, { dz: -0.4 }); b.box(0, 3.25, -2.15, 0.45, 0.45, 0.95, fur); b.box(0, 3.27, -2.68, 0.2, 0.2, 0.16, '#a00', { tint: 1 }); b.box(0, 2.2, 1.45, 0.25, 0.4, 0.25, pale); b.box(0, 2.35, -0.6, 1.12, 0.16, 0.22, '#b3151c').box(0, 1.35, -0.6, 1.14, 0.95, 0.16, '#b3151c');
+  for (const s of [-0.28, 0.28]) { b.quad([s - 0.09, 1.6, -1.1], [s + 0.09, 1.6, -1.1], [s + 0.07, 1.0, -2.2], [s - 0.07, 1.0, -2.2], [0.2, 0.1, 0.05]).quad([s - 0.07, 1.0, -2.2], [s + 0.07, 1.0, -2.2], [s + 0.09, 1.6, -1.1], [s - 0.09, 1.6, -1.1], [0.2, 0.1, 0.05]); b.box(s, 0.5, 1.5, 0.16, 1.3, 0.16, fur, { dz: -0.35 }); b.box(s, 0.9, -1.9, 0.14, 0.5, 0.14, fur);
+    b.fin([[s * 0.6, 3.65, -1.95], [s * 0.8, 3.65, -1.8], [s * 3.2, 5.0, -1.5], [s * 3.0, 5.1, -1.7]], horn); b.fin([[s * 1.6, 4.2, -1.8], [s * 1.9, 4.25, -1.7], [s * 1.7, 5.0, -2.3]], horn); }
+  return b;
+}
+export const MODELS: Record<string, { geo: THREE.BufferGeometry; len: number; wid: number }> = Object.fromEntries(Object.entries({
   subway: [railcar(20, 3, 3.7, '#c9cccd', 'stripe'), 20], trolley: [railcar(21, 2.65, 3.6, '#ffffff', 'full', '#dfe0dc'), 21], coach: [railcar(25.5, 3.1, 4.7, '#b4b8ba', 'stripe'), 25.5],
   loco: [(() => { const b = new B(); b.box(0, 0.4, 0, 2.7, 1, 17.5, dark); b.box(0, 1.3, 0.8, 3.05, 3.1, 16, '#b9b6c2', { tint: 0.55 }); b.box(0, 1.3, -8.2, 3.05, 2.4, 2.4, '#80276C', { tint: 0.6, tz: 0.5, dz: 0.5 }); b.box(0, 3, -7.2, 2.8, 0.9, 1.2, glass); b.box(0, 4.4, 2, 1.8, 0.4, 8, '#6f6f73'); for (const s of [-0.9, 0.9]) b.box(s, 1.6, -9.4, 0.4, 0.3, 0.2, '#fff', { glow: 2 }); return b; })(), 18.5],
   bus: [bus(12.2, false, 1), 12.2], artic: [bus(18.3, true, 1), 18.3], shuttle: [bus(8, false, 0.9), 8], ferry: [ferry(), 30],
   narrow: [airliner(39, 35, 1.95, 2), 39], wide: [airliner(64, 60, 3, 2), 64], quad: [airliner(71, 66, 3.1, 4, { hump: true }), 71], regional: [airliner(32, 27, 1.4, 2, { tTail: true }), 32], prop: [airliner(22, 27, 1.2, 2, { tProp: true }), 22], bizjet: [airliner(20, 19, 1.05, 2, { tTail: true }), 20], ga: [ga(), 9], heli: [heli(), 13],
   container: [container(), 100], tanker: [tanker(), 100], cruise: [cruise(), 100], tug: [tug(), 28], sail: [sail(), 14], boat: [boat(), 20], fishing: [fishing(), 24],
-} as Record<string, [B, number]>).map(([k, [b, l]]) => [k, { geo: b.build(), len: l }]));
+  riverboat: [riverboat(), 60], rivercruise: [rivercruise(), 125], barge: [barge(), 80], launch: [launch(), 12], sleigh: [sleigh(), 7], reindeer: [reindeer(), 5],
+} as Record<string, [B, number]>).map(([k, [b, l]]) => { const geo = b.build(); geo.computeBoundingBox(); return [k, { geo, len: l, wid: geo.boundingBox!.max.x - geo.boundingBox!.min.x }]; }));
 
 const VS = COMMON_VERT + /* glsl */ `attribute vec4 col; attribute float glow; attribute vec3 iTint; attribute vec2 iState; varying vec3 vW; varying vec3 vN; varying vec4 vC; varying float vG; varying vec3 vT; varying vec2 vS;
 void main(){ vec4 w=modelMatrix*instanceMatrix*vec4(position,1.); vW=w.xyz; vN=normalize(mat3(instanceMatrix)*normal); vC=col; vG=glow; vT=iTint; vS=iState; gl_Position=projectionMatrix*viewMatrix*w; }`;
@@ -72,7 +118,7 @@ const FS = COMMON_FRAG + /* glsl */ `varying vec3 vW; varying vec3 vN; varying v
 void main(){ vec3 N=normalize(vN); vec3 alb=mix(vC.rgb,vC.rgb*vT,vC.a); float g=floor(vG+.5); vec3 c=lit(alb,N,vW,mix(.7,1.,N.y*.5+.5)); vec3 V=normalize(cameraPosition-vW); vec3 R=reflect(-V,N); c+=sky(vec3(R.x,abs(R.y),R.z))*(g==1.?.28:.05)*pow(1.-max(dot(N,V),0.),2.)+uSunCol*pow(max(dot(R,uSunDir),0.),40.)*.12;
   c+=vT*vC.a*.10*(uSkyCol+.05); float L=uLamps; if(g==1.) c+=vec3(1.,.80,.50)*L*1.35; else if(g==7.) c+=vec3(1.,.78,.48)*L*1.5; else if(g==2.) c+=vec3(1.,.95,.82)*(L*7.+.25); else if(g==3.) c+=vec3(1.,.05,.02)*(L*3.+.1); else if(g==4.) c+=vec3(1.,.05,.04)*(L*6.+.3); else if(g==5.) c+=vec3(.1,1.,.3)*(L*5.+.3); else if(g==6.){ float s=smoothstep(.9,1.,sin(uTime*5.+vS.x*40.)); c+=vec3(1.,.9,.85)*s*(L*14.+2.); }
   c+=alb*L*.10*vC.a*vT; c+=(vec3(1.,.90,.62)*.9+c*.25)*vS.y*pow(1.-max(dot(N,V),0.),2.2);
-  if(uGhost>.5){ float f=pow(1.-max(dot(N,V),0.),1.4); gl_FragColor=vec4(vT*(.40+.7*f)*(1.+uLamps*.35+uXray*1.4),(.26+.4*f)*(1.+uXray)); return; }
+  if(uGhost>.5){ if(N.y<.3) discard; /* roofs only: drawn through the ground nothing hides anything, and every side and floor of a car would add up to a solid bar */ float f=pow(1.-max(dot(N,V),0.),1.4); float nr=mix(.4,1.,smoothstep(200.,900.,uFocusDist)); /* a train under the street is a hint up close, not a glowing bar */ gl_FragColor=vec4(vT*(.40+.7*f)*(1.-uLamps*.4+uXray*1.8),(.08+.14*f)*(1.+uXray*3.)*nr); return; }
   gl_FragColor=vec4(fog(c,vW,cameraPosition),1.); }`;
 export const vehicleMat = new THREE.ShaderMaterial({ uniforms: { ...U, uGhost: { value: 0 } }, vertexShader: VS, fragmentShader: FS });
 export const ghostMat = new THREE.ShaderMaterial({ uniforms: { ...U, uGhost: { value: 1 } }, vertexShader: VS, fragmentShader: FS, transparent: true, depthTest: false, depthWrite: false, blending: THREE.NormalBlending });

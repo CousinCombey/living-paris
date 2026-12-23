@@ -4,6 +4,28 @@
  * Vite (`__CITY__`); the server reads it from disk.
  */
 export interface Pose { x: number; z: number; dist: number; az: number; tilt: number }
+/**
+ * A short film over the live city that ends with it in a snow globe. Times are seconds from the start, positions metres in the local frame.
+ * The camera follows `path`, then pulls back to the globe on its own, by as much as the window needs.
+ */
+export interface Film {
+  /** [time, x, z, dist, az, tilt, metres above the ground it looks at] */
+  path: [number, number, number, number, number, number, number][];
+  /** [time, hour of the day] */
+  hour: [number, number][];
+  /** when snow starts to fall, and when it has settled */
+  snow: [number, number];
+  /** when lights in the trees start to come on, when they have reached everywhere, and the x and z they spread from */
+  lights: [number, number, number, number];
+  /** a sleigh from one point to another, [x, z, height], and how much larger than life it is */
+  sleigh: { from: [number, number, number]; to: [number, number, number]; at: [number, number]; size: number };
+  /** what the globe holds, the bearing and tilt it is seen at, and when the camera starts to pull back and arrives */
+  globe: { x: number; z: number; r: number; az: number; tilt: number; at: [number, number] };
+  /** captions: [from, to, words] */
+  say: [number, number, string][];
+  /** the greeting over the globe; the city's own title is on its plate */
+  end: string;
+}
 export type RunwayPair = [a: string, alat: number, alon: number, b: string, blat: number, blon: number];
 export interface City {
   /** format of this file; the engine refuses one it does not know */
@@ -25,6 +47,8 @@ export interface City {
   bounds: { south: number; west: number; north: number; east: number };
   /** where ships are followed: [south, west, north, east]. Left out, the bounds are used. */
   sea?: [number, number, number, number];
+  /** the longest and widest vessel that water takes, metres: [length, beam]. A ship that declares more has bad data and is drawn at the default size. */
+  seaMax?: [number, number];
   /** where aircraft are asked for: a point and a radius in nautical miles. Left out, the centre and 40. */
   air?: { lat: number; lon: number; nm: number };
   /** the main airport, for runway use and for telling an arrival from an overflight */
@@ -49,6 +73,8 @@ export interface City {
    * grass stays green.
    */
   seasons?: 'north' | 'south' | 'evergreen';
+  /** how a two-way road's middle is painted: "yellow" is the double yellow line of North America (the default), "white" the single white line of Europe */
+  centerLine?: 'yellow' | 'white';
   /** how numbers and times are written: "us" (the default) is °F, mph, feet and a 12-hour clock with the month first;
    * "metric" is °C, km/h, metres and a 24-hour clock with the day first. The words stay English either way. */
   units?: 'us' | 'metric';
@@ -61,6 +87,7 @@ export interface City {
     /** squares worth a label, as a regular expression on the name */
     squares?: string;
   };
+  film?: Film;
   text?: {
     /** what the picture shown with a shared link (static/media/social.jpg, 1200 by 630) is of */
     picture?: string;
@@ -72,8 +99,16 @@ export interface City {
     credits?: (string | [string, string])[];
     /** who runs this, and what it is not */
     standing?: string;
+    /** the first line of the welcome card, where the usual one ("Every train, bus, ferry and plane here is real and moving now.") is not true */
+    welcome?: string;
+    /** what a moving thing is called on its card, by kind: { "lightrail": "Tram" } */
+    vehicles?: Record<string, string>;
     /** the local name of the bike share, and of any layer in the Layers panel by its id */
     bikeshare?: string; layers?: Record<string, string>;
+    /** the local name of a group of layers ("Harbor & sky"), and the ids of layers this city has nothing for, which the panel then leaves out */
+    groups?: Record<string, string>; layersOff?: string[];
+    /** what follows the description in About, where the usual sentences on trains, buses and the tide are not true */
+    about?: string;
     /** short paragraphs for About, on what else this city has to find */
     more?: string[];
   };
@@ -142,6 +177,18 @@ export function check(c: any, id: string): City {
   const n = c.newsletter;
   if (n !== undefined && (!web(n?.action) || typeof n.label !== 'string' || !n.label || (n.tag !== undefined && !/^[a-z0-9-]+$/.test(n.tag)) || (n.credit !== undefined && !(Array.isArray(n.credit) && typeof n.credit[0] === 'string' && web(n.credit[1]))))) bad('"newsletter" needs an https "action" and a "label"; "tag" is lowercase letters, digits and hyphens; "credit" is [text, https address]');
   if (c.credit !== undefined && typeof c.credit !== 'boolean') bad('"credit" is true or false');
+  if (c.seaMax !== undefined && !(Array.isArray(c.seaMax) && c.seaMax.length === 2 && c.seaMax.every((v: unknown) => typeof v === 'number' && v > 0))) bad('"seaMax" is [length, beam] in metres');
+  if (c.centerLine !== undefined && !['yellow', 'white'].includes(c.centerLine)) bad('"centerLine" is "yellow" or "white"');
+  if (c.film !== undefined) {
+    const f = c.film ?? {}, nums = (v: unknown, n: number) => Array.isArray(v) && v.length === n && v.every((q) => typeof q === 'number' && Number.isFinite(q)), rows = (v: unknown, n: number) => Array.isArray(v) && v.length > 0 && v.every((q) => nums(q, n)) && v.every((q, i) => !i || q[0] > v[i - 1][0]);
+    if (!rows(f.path, 7) || !rows(f.hour, 2)) bad('"film.path" is rows of [time, x, z, dist, az, tilt, height] and "film.hour" rows of [time, hour], each later than the one before');
+    if (!f.path.every((k: number[]) => k[3] > 0)) bad('"film.path" needs a distance above 0 in every row');
+    const g = f.globe ?? {}, sl = f.sleigh ?? {}, later = (v: unknown) => nums(v, 2) && (v as number[])[1] > (v as number[])[0];
+    if (!nums([g.x, g.z, g.r, g.az, g.tilt], 5) || g.r <= 0 || !later(g.at) || g.at[1] <= f.path[f.path.length - 1][0]) bad('"film.globe" needs x, z, r, az, tilt and "at": [start, end], ending after the last row of the path');
+    if (!later(f.snow) || !nums(f.lights, 4) || f.lights[1] <= f.lights[0]) bad('"film.snow" is [start, settled] and "film.lights" [start, end, x, z]');
+    if (!nums(sl.from, 3) || !nums(sl.to, 3) || !later(sl.at) || !(sl.size > 0)) bad('"film.sleigh" needs from, to, at and size');
+    if (!Array.isArray(f.say) || !f.say.every((q: any) => Array.isArray(q) && q.length === 3 && later(q.slice(0, 2)) && typeof q[2] === 'string') || typeof f.end !== 'string') bad('"film.say" is rows of [from, to, words] and "film.end" the greeting');
+  }
   if (c.seasons !== undefined && !['north', 'south', 'evergreen'].includes(c.seasons)) bad('"seasons" is "north", "south" or "evergreen"');
   return c as City;
 }
