@@ -28,7 +28,7 @@ const city: Plugin = {
   configureServer(s) {
     // the baked tiles, kept gzipped on disk
     s.middlewares.use('/city', (req, res, next) => {
-      if (/^\/past\/[a-z0-9-]+\/\d/.test(req.url ?? '')) return next();     // one tile of an old map: the server relays it, see the proxy below
+      if (/^\/(past\/[a-z0-9-]+\/\d|wiki\/)/.test(req.url ?? '')) return next();     // one tile of an old map, or a building's Wikipedia text: the server relays them, see the proxy below
       const p = join(tiles, (req.url ?? '').split('?')[0]);
       const z = p + '.gz';
       if (existsSync(z)) { res.setHeader('content-encoding', 'gzip'); res.setHeader('content-type', 'application/octet-stream'); createReadStream(z).pipe(res); }
@@ -49,6 +49,6 @@ export default defineConfig({
   root,
   publicDir: join(root, 'static'),
   build: { outDir: out, emptyOutDir: true, target: 'es2022', chunkSizeWarningLimit: 1200 },
-  server: { port: 5173, host: true, proxy: { '/api': api, '^/city/past/[a-z0-9-]+/\\d': api } },
+  server: { port: 5173, host: true, proxy: { '/api': api, '^/city/past/[a-z0-9-]+/\\d': api, '^/city/wiki/': api } },
   plugins: [city],
 });

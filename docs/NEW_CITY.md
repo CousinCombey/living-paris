@@ -42,9 +42,9 @@ Then check what it guessed:
   more has bad data: it is kept, drawn at the default size, and its panel shows no size. Paris uses the size of the Seine's locks.
 - **`centerLine`.** `"white"` paints a two-way road's middle as Europe does, one white line. Left out, it is North America's double yellow.
 - **`film`.** A one-minute Christmas film over the live city, started with the snowflake button or X. It gives the camera's `path`, the
-  `hour`, when `snow` falls and settles, where the tree `lights` spread from, the `sleigh`, the captions (`say`), the greeting (`end`) and
-  the piece of the city that ends up in the snow `globe`: a landmark about 0.6 of the globe's radius tall reads best. The fields are
-  described in `shared/city.ts`; `cities/paris/city.json` has one. Left out, there is no button.
+  `hour`, when `snow` falls and settles, where the tree `lights` spread from, the captions (`say`), the greeting (`end`) and
+  the piece of the city that ends up in the snow `globe`: a landmark about 0.6 of the globe's radius tall reads best. It can also begin by diving
+  into a globe (`open`) and have a `sleigh` cross the sky. The fields are described in `shared/city.ts`; `cities/paris/city.json` has one. Left out, there is no button.
 - **`seasons`.** How leaves and grass follow the year. Left out, trees leaf in spring, turn in October and stand bare in winter, on
   a calendar tuned on Boston. `"south"` is the same calendar six months on, for a temperate city south of the equator.
   `"evergreen"` keeps trees in leaf and grass green all year, for a place without a leafless winter.

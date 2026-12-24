@@ -23,11 +23,11 @@ export function along(keys: number[][], t: number): number[] {
 }
 
 /**
- * The Christmas film: one unbroken shot over the live city that ends with the city in a snow globe. What moves in the streets, on
- * the river and in the air is what the map always shows. The snow, the tree lights, the hour and the sleigh belong to the film.
+ * The Christmas film: one unbroken shot over the live city that ends with the city in a snow globe, and may begin by diving into another. What moves in the streets, on
+ * the river and in the air is what the map always shows. The snow, the tree lights, the hour and the sleigh, if it has one, belong to the film.
  */
 export class Film {
-  on = false; t = 0; /** weather the film asks for, laid over the real one */ wx: Record<string, unknown> | null = null; globe: Globe | null = null; private wait = 0; private path: number[][] = []; private group = new THREE.Group(); private team: Batch | null = null; private sled: Batch | null = null; private saved: { pose: Pose; light: number | null; preview: Clock['preview']; world: boolean; lines: boolean; quality: number; trails: boolean } | null = null;
+  on = false; t = 0; /** weather the film asks for, laid over the real one */ wx: Record<string, unknown> | null = null; globe: Globe | null = null; private at: { x: number; z: number; r: number; az: number } | null = null; private wait = 0; private path: number[][] = []; private group = new THREE.Group(); private team: Batch | null = null; private sled: Batch | null = null; private saved: { pose: Pose; light: number | null; preview: Clock['preview']; world: boolean; lines: boolean; quality: number; trails: boolean } | null = null;
   private line = h('p', { class: 'say' }); private title = h('div', { class: 'fin' }); private veil = h('i', { class: 'veil' }); private hint = h('p', { class: 'hint' }, matchMedia('(pointer: coarse)').matches ? 'Tap the globe to shake it.' : 'Click or press space to shake the globe. Escape leaves.');
   private el = h('div', { class: 'film', hidden: true }, this.veil, this.line, this.title, this.hint, h('button', { class: 'ib leave', 'aria-label': 'Leave the film', title: 'Leave  Esc', onclick: () => this.stop() }, svg('x', 18)));
   constructor(private en: Engine, private clock: Clock, private fleet: Fleet, private world: World, private s: Script, root: HTMLElement) {
@@ -39,9 +39,9 @@ export class Film {
   shake() { if (this.on && this.arrived && this.globe) this.globe.shake = 1; }
   toggle() { if (this.on) this.stop(); else this.start(); }
   start() {
-    const { en, s } = this, G = (this.globe ??= new Globe()), g = s.globe, r = en.rig; this.saved = { pose: { ...r.goal }, light: this.clock.lightOffset, preview: this.clock.preview, world: this.world.group.visible, lines: this.fleet.lines.visible, quality: en.city.quality, trails: this.fleet.trails };
+    const { en, s } = this, G = (this.globe ??= new Globe()), r = en.rig; this.saved = { pose: { ...r.goal }, light: this.clock.lightOffset, preview: this.clock.preview, world: this.world.group.visible, lines: this.fleet.lines.visible, quality: en.city.quality, trails: this.fleet.trails };
     if (!this.team) { this.team = new Batch(MODELS.reindeer.geo, false, this.group, () => {}); this.sled = new Batch(MODELS.sleigh.geo, false, this.group, () => {}); }
-    G.place(g.x, en.city.height(g.x, g.z), g.z, g.r, g.az); en.post.globe = G; this.path = [...s.path.map((k) => [k[0], k[1], k[2], Math.log(k[3]), k[4], k[5], k[6]]), []]; r.follow = null; r.drift = 0; this.clock.preview = null; this.world.group.visible = this.fleet.lines.visible = false;
+    this.at = null; en.post.globe = G; if (s.open) G.shake = 1; const ends = (q: { x: number; z: number; r: number; az: number; tilt: number }, t: number) => [t, q.x, q.z, 0, q.az, q.tilt, q.r * 0.55]; this.path = [...(s.open ? [ends(s.open, 0)] : []), ...s.path.map((k) => [k[0], k[1], k[2], Math.log(k[3]), k[4], k[5], k[6]]), ends(s.globe, s.globe.at[1])]; r.follow = null; r.drift = 0; this.clock.preview = null; this.world.group.visible = this.fleet.lines.visible = false;
     this.t = 0; this.wait = 0; this.on = true; this.el.hidden = false; this.said = null; document.body.classList.add('filming'); document.documentElement.requestFullscreen?.().catch(() => {});
   }
   stop() {
@@ -53,15 +53,17 @@ export class Film {
     if (!this.on) return; const { en, s } = this, G = this.globe!, g = s.globe, r = en.rig;
     // the first view has to be there before the film leaves it
     if (this.wait >= 0) { this.wait += dt; if (this.wait > 1.2 && (en.city.pending === 0 || this.wait > 9)) this.wait = -1; } else this.t += dt;
-    const t = this.t, D = G.fit(r.cam); this.path[this.path.length - 1] = [g.at[1], g.x, g.z, Math.log(D), g.az, g.tilt, g.r * 0.55]; const [x, z, ld, az, tilt, lift] = along(this.path, t), dist = Math.exp(ld), over = Math.max(0, t - g.at[1]);
+    const t = this.t, now = s.open && t < s.open.at[1] ? s.open : g; if (this.at !== now) { this.at = now; G.place(now.x, en.city.height(now.x, now.z), now.z, now.r, now.az); }
+    // the whole globe fits the window, whatever its shape
+    this.path[this.path.length - 1][3] = Math.log(G.fit(r.cam, g.r)); if (s.open) this.path[0][3] = Math.log(G.fit(r.cam, s.open.r)); const [x, z, ld, az, tilt, lift] = along(this.path, t), dist = Math.exp(ld), over = Math.max(0, t - g.at[1]);
     r.lift = lift; r.snap({ x, z, dist, az: az + 7 * Math.sin(over * 0.09) * step(0, 6, over), tilt }); this.clock.lightOffset = along(s.hour, t)[0];
     const fall = step(s.snow[0] - 1, s.snow[0] + 5, t) * (1 - G.k), white = step(s.snow[0], s.snow[1], t); this.wx = { wx: fall > 0.02 ? 'snow' : 'cloudy', text: '', snowMmH: 3.2 * fall, precipMmH: fall, rainMmH: 0, snowDepthM: 0.07 * white, tempC: 2, cloud: 0.25 + 0.2 * fall, visibilityM: 16000 - 5000 * fall, windMps: 3 };
   }
   /** After it: what the film changes in the city, the sleigh, the glass and the words. */
   after(dt: number) {
-    if (!this.on) return; const { en, s, t } = this, G = this.globe!, g = s.globe, r = en.rig, R = g.r, dist = r.pose.dist;
+    if (!this.on) return; const { en, s, t } = this, G = this.globe!, g = s.globe, r = en.rig, R = this.at!.r, dist = r.pose.dist, o = this.at === s.open ? s.open : null;
     en.exposure *= 1.12; const [l0, l1, lx, lz] = s.lights; U.uXmas.value.set(lx, lz, t > l0 ? 60 + 9000 * ((t - l0) / (l1 - l0)) ** 2.2 : 0);
-    G.k = step(g.at[0], g.at[0] + 4, t) * step(R * 1.1, R * 3.4, dist); if (G.k > 0) { U.uFogDen.value *= 1 - G.k; U.uHaze.value *= 1 - G.k; } r.clip = G.k > 0 ? { near: dist * 0.12 + (dist * 0.88 - R * 1.1) * G.k ** 2, far: G.k > 0.995 ? dist + R * 1.5 : Math.max(16000, dist * 9 + 12000) } : null;
+    G.k = (o ? 1 - step(o.at[0], o.at[1], t) : step(g.at[0], g.at[0] + 4, t)) * step(R * 1.1, R * 3.4, dist); if (G.k > 0) { U.uFogDen.value *= 1 - G.k; U.uHaze.value *= 1 - G.k; } r.clip = G.k > 0 ? { near: dist * 0.12 + (dist * 0.88 - R * 1.1) * G.k ** 2, far: G.k > 0.995 ? dist + R * 1.5 : Math.max(16000, dist * 9 + 12000) } : null;
     en.city.quality = this.saved!.quality * (G.k > 0 ? Math.max(1, dist / 5000) : 1); if (t > g.at[1] - 5 && t - dt <= g.at[1] - 5) G.shake = 1; G.tick(dt); this.fly(t);
     this.veil.style.opacity = String(this.wait >= 0 ? 1 : 1 - step(0, 1.6, t)); const say = this.wait >= 0 ? undefined : s.say.find(([a, b]) => t >= a && t < b); if ((say?.[2] ?? '') !== this.said) { this.said = say?.[2] ?? ''; if (say) this.line.textContent = say[2]; this.line.classList.toggle('on', !!say); }
     this.title.classList.toggle('on', t > g.at[1] - 1.5 && t < g.at[1] + 9); this.hint.classList.toggle('on', this.arrived);
@@ -70,10 +72,10 @@ export class Film {
   /** Where the sleigh is at time t: once across the sky, then round and round inside the glass. */
   private where(t: number, round: boolean, out: THREE.Vector3) {
     if (round) { const g = this.s.globe, a = t * 0.42, r = g.r * 0.56; return out.set(g.x + Math.cos(a) * r, this.globe!.centre.y + g.r * (0.10 + 0.13 * Math.sin(a * 1.7)), g.z + Math.sin(a) * r); }
-    const { from: a, to: b, at } = this.s.sleigh, k = (t - at[0]) / (at[1] - at[0]); return out.set(a[0] + (b[0] - a[0]) * k, a[2] + (b[2] - a[2]) * k + 60 * Math.sin(k * 5), a[1] + (b[1] - a[1]) * k);
+    const { from: a, to: b, at } = this.s.sleigh!, k = (t - at[0]) / (at[1] - at[0]); return out.set(a[0] + (b[0] - a[0]) * k, a[2] + (b[2] - a[2]) * k + 60 * Math.sin(k * 5), a[1] + (b[1] - a[1]) * k);
   }
   private fly(t: number) {
-    const G = this.globe!, g = this.s.globe, { at, size } = this.s.sleigh, round = t > g.at[0] + 3, live = round ? step(0.75, 1, G.k) : t > at[0] && t < at[1] ? 1 : 0; this.group.visible = G.trail.visible = live > 0; if (!live) return;
+    if (!this.s.sleigh) return; const G = this.globe!, g = this.s.globe, { at, size } = this.s.sleigh, round = t > g.at[0] + 3, live = round ? step(0.75, 1, G.k) : t > at[0] && t < at[1] ? 1 : 0; this.group.visible = G.trail.visible = live > 0; if (!live) return;
     const { V, W, E, Q, S, M } = this, k = (round ? g.r * 0.0115 : size) * live, speed = this.where(t + 0.05, round, V).distanceTo(this.where(t - 0.05, round, W)) / 0.1;
     const put = (b: Batch, back: number, side: number, bob: number) => { const u = t - (back * k) / speed; this.where(u + 0.05, round, W); this.where(u, round, V); W.sub(V); const hd = Math.atan2(-W.x, -W.z), up = Math.atan2(W.y, Math.hypot(W.x, W.z)); E.set(up + bob * 0.10, hd, 0); Q.setFromEuler(E); V.x += Math.cos(hd) * side * k; V.z -= Math.sin(hd) * side * k; V.y += bob * 0.35 * k; M.compose(V, Q, S.setScalar(k)); b.add(M, this.white, 0, 0.55); };
     for (let i = 0; i < 4; i++) for (const s of [-1, 1]) put(this.team!, -8 - i * 5.4, s * 1.15, Math.sin(t * 9 + i * 1.3 + s * 0.6)); put(this.sled!, 0, 0, 0.3 * Math.sin(t * 2.2)); this.team!.flush(); this.sled!.flush();

@@ -114,7 +114,7 @@ export class Globe {
   /** Put the ground at `y` metres under the globe's floor. */
   place(x: number, y: number, z: number, r: number, az: number) { this.radius = r; this.az = az; this.centre.set(x, y - FLOOR * r, z); }
   /** Camera distance that frames the globe and its base, whatever the shape of the window. */
-  fit(cam: THREE.PerspectiveCamera) { const th = Math.tan((cam.fov * Math.PI) / 360); return this.radius * Math.max(1.46 / th, 1.24 / (th * cam.aspect)); }
+  fit(cam: THREE.PerspectiveCamera, radius = this.radius) { const th = Math.tan((cam.fov * Math.PI) / 360); return radius * Math.max(1.46 / th, 1.24 / (th * cam.aspect)); }
   tick(dt: number) { this.shake *= Math.exp(-dt * 0.45); this.phase += dt * (0.10 + 1.5 * this.shake); this.fallen += dt * (0.028 + 0.05 * this.shake); }
   /** The spark trail belongs to the scene until the glass is there, and is drawn after it from then on, or the room would paint over it. */
   private adopt(scene: THREE.Scene) { const on = this.k > 0, home = on ? this.after : scene; if (this.trail.parent !== home) home.add(this.trail); this.trailMat.uniforms.useD.value = on ? 1 : 0; this.trailMat.depthTest = !on; }

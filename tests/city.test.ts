@@ -80,7 +80,9 @@ describe('files', () => {
   it('takes a film that can be played, or none', () => {
     const base = JSON.parse(readFileSync(join(ROOT, 'cities/seattle/city.json'), 'utf8')), film = { path: [[0, 0, 0, 900, 0, 20, 0], [9, 50, 0, 900, 0, 20, 0]], hour: [[0, 17]], snow: [1, 4], lights: [2, 6, 0, 0], sleigh: { from: [0, 0, 300], to: [900, 0, 300], at: [5, 9], size: 5 }, globe: { x: 0, z: 0, r: 500, az: 0, tilt: 11, at: [9, 20] }, say: [[1, 3, 'Snow']], end: 'Happy holidays' };
     const ok = (f: unknown) => { try { check({ ...base, film: f }, 'seattle'); return true; } catch { return false; } };
-    expect(ok(undefined)).toBe(true); expect(ok(film)).toBe(true); expect(ok({})).toBe(false); expect(ok(null)).toBe(false);
+    expect(ok(undefined)).toBe(true); expect(ok(film)).toBe(true); expect(ok({ ...film, sleigh: undefined })).toBe(true);
+    const late = film.path.map(([t, ...k]) => [t + 1, ...k]), open = { x: 0, z: 0, r: 200, az: 0, tilt: 10, at: [0.5, 1] }; expect(ok({ ...film, path: late, open })).toBe(true);
+    expect(ok({ ...film, open })).toBe(false); expect(ok({ ...film, path: late, open: { ...open, at: [1, 1] } })).toBe(false); expect(ok({ ...film, path: late, open: { ...open, at: [1, 99] } })).toBe(false); expect(ok({ ...film, path: late, open: null })).toBe(false); expect(ok({})).toBe(false); expect(ok(null)).toBe(false);
     for (const wrong of [{ path: [] }, { path: [[0, 0, 0, 0, 0, 20, 0]] }, { path: [film.path[1], film.path[0]] }, { globe: { ...film.globe, at: [5, 9] } }, { globe: { ...film.globe, r: 0 } }, { snow: [4, 1] }, { lights: [6, 6, 0, 0] }, { sleigh: { ...film.sleigh, at: [9, 9] } }, { say: [[3, 1, 'x']] }, { end: ['a'] }]) expect(ok({ ...film, ...wrong })).toBe(false);
   });
   it('credits the engine and the list of cities by https addresses', () => { for (const u of [ENGINE.repo, ENGINE.world[1]]) expect(new URL(u).protocol).toBe('https:'); });

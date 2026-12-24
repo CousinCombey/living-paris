@@ -17,10 +17,12 @@ export interface Film {
   snow: [number, number];
   /** when lights in the trees start to come on, when they have reached everywhere, and the x and z they spread from */
   lights: [number, number, number, number];
-  /** a sleigh from one point to another, [x, z, height], and how much larger than life it is */
-  sleigh: { from: [number, number, number]; to: [number, number, number]; at: [number, number]; size: number };
+  /** optional: a sleigh from one point to another, [x, z, height], and how much larger than life it is */
+  sleigh?: { from: [number, number, number]; to: [number, number, number]; at: [number, number]; size: number };
   /** what the globe holds, the bearing and tilt it is seen at, and when the camera starts to pull back and arrives */
   globe: { x: number; z: number; r: number; az: number; tilt: number; at: [number, number] };
+  /** optional: the globe the film begins on, and when the glass starts to fade and has gone. The path's rows start after 0 then. */
+  open?: { x: number; z: number; r: number; az: number; tilt: number; at: [number, number] };
   /** captions: [from, to, words] */
   say: [number, number, string][];
   /** the greeting over the globe; the city's own title is on its plate */
@@ -195,7 +197,8 @@ export function check(c: any, id: string): City {
     const g = f.globe ?? {}, sl = f.sleigh ?? {}, later = (v: unknown) => nums(v, 2) && (v as number[])[1] > (v as number[])[0];
     if (!nums([g.x, g.z, g.r, g.az, g.tilt], 5) || g.r <= 0 || !later(g.at) || g.at[1] <= f.path[f.path.length - 1][0]) bad('"film.globe" needs x, z, r, az, tilt and "at": [start, end], ending after the last row of the path');
     if (!later(f.snow) || !nums(f.lights, 4) || f.lights[1] <= f.lights[0]) bad('"film.snow" is [start, settled] and "film.lights" [start, end, x, z]');
-    if (!nums(sl.from, 3) || !nums(sl.to, 3) || !later(sl.at) || !(sl.size > 0)) bad('"film.sleigh" needs from, to, at and size');
+    if (f.sleigh !== undefined && (!nums(sl.from, 3) || !nums(sl.to, 3) || !later(sl.at) || !(sl.size > 0))) bad('"film.sleigh" needs from, to, at and size');
+    if (f.open !== undefined) { const o = f.open ?? {}; if (!nums([o.x, o.z, o.r, o.az, o.tilt], 5) || o.r <= 0 || !later(o.at) || o.at[1] >= g.at[0] || !(f.path?.[0]?.[0] > 0)) bad('"film.open" needs x, z, r, az, tilt and "at": [start, end] before the last globe, and a path that starts after 0'); }
     if (!Array.isArray(f.say) || !f.say.every((q: any) => Array.isArray(q) && q.length === 3 && later(q.slice(0, 2)) && typeof q[2] === 'string') || typeof f.end !== 'string') bad('"film.say" is rows of [from, to, words] and "film.end" the greeting');
   }
   if (c.seasons !== undefined && !['north', 'south', 'evergreen'].includes(c.seasons)) bad('"seasons" is "north", "south" or "evergreen"');

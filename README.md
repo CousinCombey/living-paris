@@ -25,7 +25,7 @@ The pictures come straight from the page. Most of them use its light, season and
 
 ## What it does
 
-- **A real city.** 606,000 buildings from IGN's official survey, 118,000 of them in Paris itself, each at its surveyed height. The
+- **A real city.** 1.3 million buildings from IGN's official survey, 109,000 of them in Paris itself, each at its surveyed height. The
   monuments are built from 2,200 separate parts. Bridges stand at their real heights, and 1.2 million trees fill the parks, woods and avenues.
 - **Real motion.** Live planes around Roissy, Orly and Le Bourget, and live boats on the Seine. Follow any of them.
 - **The métro, the RER and the trams.** 57 lines and 992 stations, with trains that run to the published timetable. Go underground and watch
@@ -33,10 +33,14 @@ The pictures come straight from the page. Most of them use its light, season and
 - **Real conditions.** Sun, moon, cloud, rain, snow, visibility and wind shape the scene, with Météo-France's warnings and the level and flow of
   the Seine and the Marne. At night the river reflects the lit monuments.
 - **What is on.** Tonight's concerts, plays, films and exhibitions, open-air markets and home matches, each at its address.
+- **A record for every building.** Click one: its address, when it was built, what it is, its floors and homes, its walls and roof, and for a
+  protected monument its architect and the year it was listed. Many of them also open with what Wikipedia says and a picture.
+- **The city in a year.** One slider from 1800 to today. Buildings appear in the year they were built, on the map of the time. Press play to watch
+  Paris fill in.
 - **Ride along.** Pick a train, a boat or a plane and travel behind it. The ground opens when a train goes into a tunnel.
 - **The ground in the past.** Lay an old map or an air photograph under today's buildings: 25 of them, from a plan of 1550 to 2024, with Notre-Dame
   before the fire and under repair.
-- **Christmas.** Press `X`. Snow falls, the trees light up, a sleigh crosses the sky, and the whole city ends up in a snow globe.
+- **Christmas.** Press `X`. The camera dives into a snow globe, flies over Paris as snow falls and the trees light up, meets a sleigh on the way, and leaves the city in another.
 - **Breadth.** 25 feeds that need no key: Vélib' docks, Belib' charging points, roadworks and closures, traffic events, air quality, the power grid,
   flood warnings, wildlife, satellite passes and earthquakes among them.
 - **Also:** 48 hours of playback, search, neighbourhoods, saved and shareable views, weather and time previews, ambient mode, source health.
@@ -91,6 +95,7 @@ Of 127 sources looked at, 36 are in use. All of them are recorded, including the
 - **Moving things:** Île-de-France Mobilités for trains and stations, [adsb.fi](https://adsb.fi/) and [adsb.lol](https://adsb.lol/) for planes,
   Open Waters AIS for boats, Vélib' Métropole for bikes.
 - **Conditions:** Open-Meteo, Météo-France, Hub'Eau and Vigicrues, Airparif, RTE, Bison Futé.
+- **Building records:** IGN and the land registry's dates, the Base Adresse Nationale, the Ministry of Culture's Mérimée base, Wikidata and Wikipedia.
 - **Life:** Ville de Paris open data, OpenAgenda, OpenLigaDB, iNaturalist.
 - **Old maps:** IGN, the Bibliothèque nationale de France, and scans on Wikimedia Commons.
 
@@ -109,7 +114,9 @@ Drag to pan, right-drag to turn and tilt, scroll to zoom. On touch, pinch and tw
 - Street cars, lit windows and some lamps are simulated. Colours, windows and roof details are stylised.
 - Boats are heard by volunteer receivers on shore, so a boat can drop out for a while. Flight routes come from community schedules and can be wrong.
 - Old plans drawn in perspective, such as Turgot's, only roughly line up with today's streets.
-- Boston's building records, tours and year-by-year slider have no Paris version yet.
+- Two buildings in three have a recorded year. The others always show, whatever year you choose, and years before 1950 are often the land
+  registry's round guess, shown as "c. 1900". Hardly any building after 2016 has a year yet.
+- No owner is shown, because France does not publish them. There are no guided tours yet.
 
 ## Other cities
 

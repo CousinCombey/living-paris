@@ -30,4 +30,9 @@ get https://download.geofabrik.de/europe/france/ile-de-france/ile-de-france-late
 "$PY" $P/trains.py "$G" "$OUT"
 "$PY" $P/pastmaps.py "$OUT"
 "$PY" $B/codec.py "$OUT"
+# what the public record says about each building, and the year of the building each vertex belongs to: layers beside the tiles, which stay as they are
+"$PY" $P/fetch_records.py "$G/records"
+"$PY" cities/boston/bake/fetch_wiki.py "$G/records"
+"$PY" $P/records.py "$G" "$OUT"
+npx tsx cities/boston/bake/years.ts "$OUT"
 echo "Paris baked into $OUT"
