@@ -12,7 +12,7 @@ export interface Timetable {
   seqs: [route: number, dir: number, track: number, stops: number[], along: number[]][];
   pats: number[][]; runs: number[][]; days: Record<string, number[]>;
 }
-export interface Train { id: string; route: Route; dir: number; x: number; z: number; heading: number; speed: number; to: string; next: string; stopped: boolean }
+export interface Train { id: string; route: Route; dir: number; x: number; z: number; heading: number; speed: number; to: string; next: string; stopped: boolean; late?: number }
 export interface Departure { route: Route; to: string; dir: number; t: number }
 
 let hit: { file: string; at: number; tt: Timetable } | undefined;
@@ -43,18 +43,18 @@ function at(track: number[], m: number) {
 /** Pull away, cruise, brake: a fifth of the way each. */
 export const ease = (p: number, r = 0.2) => { const v = 1 / (1 - r); return p < r ? (v * p * p) / (2 * r) : p > 1 - r ? 1 - (v * (1 - p) ** 2) / (2 * r) : v * (p - r / 2); };
 
-/** Where the timetable puts every train at one moment. */
-export function trainsAt(tt: Timetable, now: number): Train[] {
+/** Where the timetable puts every train at one moment. `late` gives the seconds a train is known to run behind, by its id. */
+export function trainsAt(tt: Timetable, now: number, late?: Map<string, number>): Train[] {
   const out: Train[] = [];
   for (const { d, t0 } of serviceDays(tt, now)) for (const s of tt.days[d] ?? []) {
     const run = tt.runs[s], sec = (now - t0) / 1000;
     for (let i = 0; i < run.length; i += 2) {
-      const t = sec - run[i]; if (t < 0) continue;
+      const id = `${d}.${s}.${i / 2}`, l = late?.get(id), t = sec - run[i] - (l ?? 0); if (t < 0) continue;
       const p = tt.pats[run[i + 1]]; if (t > p[p.length - 2]) continue;                  // gone at the last arrival
       const [r, dir, track, stops, along] = tt.seqs[p[0]]; let k = 0; while (k + 2 < stops.length && p[1 + (k + 1) * 2] <= t) k++;
       const leave = p[2 + k * 2], arrive = p[3 + k * 2], q = arrive > leave ? Math.max(0, Math.min(1, (t - leave) / (arrive - leave))) : 1, gap = along[k + 1] - along[k];
       const pos = at(tt.tracks[track], along[k] + gap * ease(q));
-      out.push({ id: `${d}.${s}.${i / 2}`, route: tt.routes[r], dir, ...pos, speed: q <= 0 || q >= 1 ? 0 : gap / (arrive - leave), to: tt.stops[stops[stops.length - 1]][1], next: tt.stops[stops[q <= 0 ? k : k + 1]][1], stopped: q <= 0 });
+      out.push({ id, late: l, route: tt.routes[r], dir, ...pos, speed: q <= 0 || q >= 1 ? 0 : gap / (arrive - leave), to: tt.stops[stops[stops.length - 1]][1], next: tt.stops[stops[q <= 0 ? k : k + 1]][1], stopped: q <= 0 });
     }
   }
   return out;

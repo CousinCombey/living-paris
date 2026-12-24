@@ -112,9 +112,12 @@ def facing(p, v):
 
 NAMED = dict(white='#ffffff', black='#1c1c1c', grey='#808080', gray='#808080', lightgrey='#d3d3d3', lightgray='#d3d3d3', darkgrey='#5c5c5c', silver='#c0c0c0', brown='#7a4a2b',
              beige='#e8dcc0', red='#a83232', green='#3f7f52', blue='#3a63a8', yellow='#d8c04a', gold='#d4a017', tan='#d2b48c', maroon='#6b2020', orange='#d07a30')
+FIX = {}      # bake.json "colours": a mapped colour (lower case, or a material's name) and the finish to draw instead
 def tint_of(colour):
     """A mapped colour as a tint: 32 and up is a 6 x 6 x 6 cube the building shader unpacks. 0 when there is none."""
-    s = str(colour or '').strip().lower(); s = NAMED.get(s, s); m = re.fullmatch(r'#?([0-9a-f]{6}|[0-9a-f]{3})', s)
+    s = str(colour or '').strip().lower()
+    if s in FIX: return FIX[s]
+    s = NAMED.get(s, s); m = re.fullmatch(r'#?([0-9a-f]{6}|[0-9a-f]{3})', s)
     if not m: return 0
     h = m.group(1); h = h if len(h) == 6 else ''.join(c * 2 for c in h)
     r, g, b = (round(5 * math.sqrt((int(h[i:i + 2], 16) / 255) ** 2.2)) for i in (0, 2, 4))
@@ -125,9 +128,9 @@ def roof_tint(t):
     """A part's roof. Colours are mapped by eye: a navy or near-black one is slate and a brown or brick-red one is tile, not paint."""
     m = MATERIAL.get(t.get('roof:material'))
     if m == 1: return m
-    if t.get('roof:material') == 'copper': return tint_of('#6fae96')
+    if t.get('roof:material') == 'copper': return FIX.get('copper') or tint_of('#6fae96')
     s = str(t.get('roof:colour') or '').strip().lower(); k = tint_of(s)
-    if not k: return m or 0
+    if k < 32: return k or m or 0
     r, g, b = divmod((k - 32) // 6, 6) + ((k - 32) % 6,)
     if max(r, g, b) <= 2 and (r, g, b) != (2, 2, 2): return 7 if r > b else 8
     if r >= g + 2 and r <= 4 and g <= 2: return 7

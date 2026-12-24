@@ -80,6 +80,7 @@ Three optional files make the bake better. Add them when you want to, and bake a
 | `bake.json` → `"gtfs": [addresses]` | Transit lines drawn on the map, from each agency's static GTFS zip. Vehicles then follow them. |
 | `bake.json` → `"landmarks": [[regex, style, tint]]` | Materials for named buildings. Styles: wood, brick, brownstone, stone, concrete, glass, industrial, civic, structure, modern, monument (churches and arches: tall arched windows, floodlit at night), palace. A tint of `null` keeps the roof the data gives. |
 | `bake.json` → `"parts": true` | Draws OpenStreetMap's building parts (towers, naves, domes) in place of the plain footprint they belong to. |
+| `bake.json` → `"colours": {"#6ebe9f": 13}` | The finish to draw instead of a mapped colour, or of the material `copper`. 0 keeps the style's own, 13 is weathered copper, 14 the same on the roof only, 15 zigzags of glazed tile on a steep roof, 16 ochre walls. |
 | `bake.json` → `"yards": metres` | Plants a tree about every so many metres among houses, for a place whose garden trees nobody has mapped. These trees are not real records, so say so in the city's texts. |
 | `areas.geojson` | Named neighborhoods as polygons with a `name`. They label the map and mark where streets are lit and built up. `bake.json` → `"dense"` can limit that to some of them. Without the file, the 2.5 km about the centre is one area named after the city. |
 
@@ -87,8 +88,9 @@ A place with an official 3D model or LiDAR can have its own recipe instead, as `
 
 Paris is a second example, built from a national survey that has no 3D model. Its recipe writes a building table
 (`<G>/overture/building.parquet`) with three extra columns the baker reads when they are there: `style` (one of the styles
-above), `tint` (the roof: 4 zinc, 7 tile, 8 slate) and `roof` (`flat`, `pitched`, `mansard` or `hipped`). Mansard roofs get
-dormers and chimney stacks. Two more optional files sit in the same folder: `models.pkl`, shapes no footprint can give
+above), `tint` (the roof: 4 zinc, 7 tile, 8 slate, 14 copper) and `roof` (`flat`, `pitched`, `mansard` or `hipped`). Mansard roofs get
+dormers and chimney stacks. Vienna's adds a fourth, `mesh`: a building's own surveyed
+roof and walls, drawn as they are. Two more optional files sit in the same folder: `models.pkl`, shapes no footprint can give
 (a lattice tower, a glass pyramid), and `decks.pkl`, the surveyed height of every bridge and viaduct.
 
 `BAKE_JOBS=5 npm run bake` limits the bake to five cores. To try a change on a few tiles first, run the baker by hand with a

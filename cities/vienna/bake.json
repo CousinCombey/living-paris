@@ -1,0 +1,12 @@
+{
+  "osm": "https://download.bbbike.org/osm/bbbike/Wien/Wien.osm.pbf",
+  "gtfs": [],
+  "parts": true,
+  "colours": { "copper": 13, "#6ebe9f": 13, "#43b3ae": 13, "#85a99a": 13, "#8b9e80": 13, "#83d4dd": 13, "#77796e": 15, "#e96b39": 7, "#a3331e": 7, "#eaa598": 7, "#c18d70": 7, "#b3a480": 0, "#eedbc0": 0, "#ead5ba": 0, "#ffd700": 1,
+    "gold": 1, "#191970": 2, "#4a6da5": 2, "#4682b4": 2, "#87cefa": 2, "#f0d077": 16, "#f4d06f": 16, "#ffd87f": 16, "#f0dc79": 16, "#f6d32d": 16, "yellow": 16, "#ff9aa2": 0, "#ffffcc": 0, "#708090": 2, "slategrey": 8, "#ec7f3e": 7, "#f08080": 7, "#db8984": 7, "#c6a285": 7, "#c78e83": 7, "#86feca": 13, "#60f3b1": 13 },
+  "landmarks": [
+    ["^(Stephansdom|Domkirche|Votivkirche|Karlskirche|Peterskirche|Michaelerkirche|Minoritenkirche|Augustinerkirche|Maria am Gestade|Piaristenkirche|Pfarrkirche|Kirche)", "monument", null],
+    ["(^Hofburg|^Neue Burg|Hofbibliothek|^Schloss |^(Oberes|Unteres) Belvedere|^Parlament$|^Rathaus|Staatsoper|Burgtheater|Kunsthistorisches|Naturhistorisches|^Universität Wien|^Musikverein|^Justizpalast|^Volksoper|^Albertina$|^Kursalon|^Gloriette)", "palace", null],
+    ["^(DC Tower|Millennium Tower|IZD Tower|Ares Tower|Uniqa Tower|Ringturm|Donau-City)", "glass", null]
+  ]
+}

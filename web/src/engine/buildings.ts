@@ -37,6 +37,8 @@ void main(){
   ${'' /* 10: open ironwork, painted brown by day and floodlit gold from dusk until a quarter to midnight, with five minutes of sparkle on the hour */}
   if(tint==10) wall=roof=vec3(.27,.185,.12);
   if(tint==12){ wall=vec3(.64,.59,.51); roof=vec3(.47,.26,.18); wf=0.; }
+  ${'' /* 13: weathered copper all over, for domes and spires; 14: the same on the roof only; 15: a steep roof in zigzags of glazed tile; 16: ochre render */}
+  if(tint==13||tint==14){ roof=mix(vec3(.24,.37,.31),vec3(.33,.45,.38),r2); if(tint==13){ wall=roof; wf=0.; } } if(tint==15) roof=vec3(.33,.34,.31); if(tint==16) wall=vec3(.80,.62,.31);
   if(tint>=32){ int c=tint-32; vec3 m=vec3(float(c/36),float((c/6)-(c/36)*6),float(c-(c/6)*6))/5.; wall=roof=m*m; }
   wall=mix(vec3(dot(wall,vec3(.333))),wall,.92); wall*=.92+.18*r3;
   float hr=uHour, home=smoothstep(16.,19.5,hr)*(1.-smoothstep(21.8,25.,hr))+(1.-smoothstep(0.,1.2,hr))*.28+smoothstep(5.2,7.,hr)*(1.-smoothstep(7.5,9.5,hr))*.6, off=smoothstep(6.,8.5,hr)*(1.-smoothstep(17.5,21.5,hr))+.11;
@@ -44,6 +46,7 @@ void main(){
   if(up>.32){ alb=roof*(.9+.2*r3); float pitched=1.-smoothstep(.93,.985,up); alb*=.94+.1*noise(vP.xz*.07+r);
     if(pitched>.5){ vec2 hz=normalize(vec2(-N.z,N.x)+1e-5); float ru=dot(vP.xz,hz);
       ${'' /* zinc is laid in strips with standing seams; slate and tile in courses */}
+      if(tint==15){ float z=fract((abs(fract(ru/7.)-.5)*9.+vP.y)/8.), k=smoothstep(2.2,.6,px); alb=mix(alb,z<.28?vec3(.62,.50,.20):z<.5?vec3(.16,.27,.18):z<.78?vec3(.66,.64,.56):vec3(.11,.12,.12),k); }
       if(tint==4) alb*=1.-.17*step(fract(ru/.62),.17)*smoothstep(.45,.14,px); else if(px<.5) alb*=.93+.09*step(.5,fract(vP.y*3.2));
       ${'' /* dormer windows in the steep slope of a mansard, lit like the flats below */}
       if(up<.62&&(tint==4||tint==8)&&(st==3||st==11)&&H>13.){ float fu=ru/2.4, fx=fract(fu)-.5, hv=H-vH, k=smoothstep(.7,.25,px);

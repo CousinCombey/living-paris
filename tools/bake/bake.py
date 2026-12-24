@@ -25,8 +25,9 @@ import roofs
 from decks import Decks
 
 GEO, OUT = sys.argv[1], sys.argv[2]
-# what only someone local knows, all optional: {"fresh": [names of dammed or fresh water], "dense": [area names], "landmarks": [[regex, style, tint, or null to keep the roof the data gives]], "parts": true to draw OpenStreetMap's building parts}
+# what only someone local knows, all optional: {"fresh": [names of dammed or fresh water], "dense": [area names], "landmarks": [[regex, style, tint, or null to keep the roof the data gives]], "parts": true to draw OpenStreetMap's building parts, "colours": {mapped colour: the tint to draw it with, 0 for the style's own}}
 BAKE = json.load(open(os.path.join(CITY_DIR, 'bake.json'), encoding='utf8')) if os.path.exists(os.path.join(CITY_DIR, 'bake.json')) else {}
+roofs.FIX.update({k.lower(): v for k, v in BAKE.get('colours', {}).items()})
 ONLY = sys.argv[3] if len(sys.argv) > 3 else ''
 Q = 16.0
 for d in 'gfbmlt': os.makedirs(f'{OUT}/{d}', exist_ok=True)
@@ -411,9 +412,10 @@ for g, btype, nm, ht, lv, rs in L.get('osm_building', []):
     OB.append((g, g.representative_point(), btype or '', nm or '', h, fl, rs or ''))
 OTREE = STRtree([x[1] for x in OB]) if OB else None
 
-# a city's own recipe may write this file from a better source, and add three columns: style (a name in STY), tint, and roof ('flat', 'pitched', 'mansard' or 'hipped')
+# a city's own recipe may write this file from a better source, and add three columns: style (a name in STY), tint, and roof ('flat', 'pitched', 'mansard' or 'hipped');
+# a fourth, mesh, is a building's own surveyed shape: a pickled (points, triangles), metres east and north of the centre and above its own ground
 have = {r[0] for r in con.execute(f"describe select * from '{GEO}/overture/building.parquet'").fetchall()}
-own = ', '.join(c if c in have else f'null as {c}' for c in ('style', 'tint', 'roof'))
+own = ', '.join(c if c in have else f'null as {c}' for c in ('style', 'tint', 'roof', 'mesh'))
 rows = con.execute(f"select height, num_floors, min_height, roof_shape, subtype, class, has_parts, name, wkb, {own} from '{GEO}/overture/building.parquet'").fetchall()
 bg = shapely.from_wkb([bytes(r[8]) for r in rows]) if rows else np.array([], dtype=object)
 if len(bg):
@@ -586,7 +588,7 @@ def building_tile(tx, ty):
 
     ks = BYT.get((tx, ty), [])
     for k in ks:
-        hgt, fl, minh, rs, sub, cls, parts, name, _, osty, otint, oroof = rows[k]; g = bg[k]; x, n = cent[k]
+        hgt, fl, minh, rs, sub, cls, parts, name, _, osty, otint, oroof, mesh = rows[k]; g = bg[k]; x, n = cent[k]
         if BAREA[k] < 12 or under_model(x, n): continue
         bld_geoms.append(g)
         osm_h, osm_fl, osm_nm, osm_ty = None, None, '', ''
@@ -620,6 +622,11 @@ def building_tile(tx, ty):
             near = [PARTS[j] for j in PTREE.query(g, predicate='intersects')]
             if near and shapely.intersection(shapely.union_all([q[0] for q in near]), g).area > .5 * g.area:
                 c = shapely.get_coordinates(g); z0 = float(height(c[:, 0], c[:, 1]).min()); rec(*g.bounds, z0, z0 + max([h] + [q[3] for q in near if q[0].intersection(g).area > .5 * q[0].area]), nm); continue
+        if mesh:
+            c = shapely.get_coordinates(g); z0 = float(height(c[:, 0], c[:, 1]).min()); sty_name, tint = lm or ('stone', 0); v, t = pickle.loads(mesh); v = v.astype('f8'); v[:, 2] = np.where(v[:, 2] < .3, -4, v[:, 2]) + z0      # down into the ground, which is not the survey's
+            B.add(v, z0, STY[sty_name], r, t, z0 + h, ox, on, tint); rec(*g.bounds, z0, z0 + h, nm)
+            for p in polys(g): emit_mid(p, z0, z0 + h, STY[sty_name], r, tint)
+            continue
         for p in polys(g):
             c = shapely.get_coordinates(p); z0 = float(height(c[:, 0], c[:, 1]).min()); area = p.area
             sty_name, tint = lm if lm else (style(hood, h, area, bcls, sub or '', r), 0)

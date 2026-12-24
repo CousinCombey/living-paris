@@ -1,5 +1,6 @@
 """Every metro, RER, Transilien and tram trip of the published timetable, and the lines they run on.
-   trains.py <GEO> <OUT>     reads <GEO>/misc/idfm/gtfs.zip (Ile-de-France Mobilites, Licence Mobilites)
+   trains.py <GEO> <OUT> [zip]     reads <GEO>/misc/idfm/gtfs.zip (Ile-de-France Mobilites, Licence Mobilites), or another city's
+   timetable: then route_short_name is the name to show, and a `cars` column says how long its trains are
 <OUT>/shapes.json     the lines the page draws and snaps trains to (replaces the engine's: its baker keeps one shape per direction, which loses most branches)
 <OUT>/trains.json.gz  what cities/paris/adapters/transit/idfm.ts reads:
   routes   [id, kind, name, colour, cars]          tracks    [x, z, x, z, ...] metres, one per timetable shape
@@ -16,9 +17,9 @@ from shapely import STRtree
 from shapely.geometry import box
 from geo import *
 from decks import Decks
-G, OUT = sys.argv[1:3]; T0 = time.time()
+G, OUT = sys.argv[1:3]; OTHER = sys.argv[3] if len(sys.argv) > 3 else None; T0 = time.time()
 def log(*a): print(f'[{time.time() - T0:6.1f}]', *a, flush=True)
-z = zipfile.ZipFile(G + '/misc/idfm/gtfs.zip')
+z = zipfile.ZipFile(OTHER or G + '/misc/idfm/gtfs.zip')
 rd = lambda f: csv.DictReader(io.TextIOWrapper(z.open(f), 'utf-8-sig'))
 
 # ---- lines. Buses are left out (about 5,000 at once), and so is the C1 cable car, whose cabins are not trips
@@ -32,6 +33,7 @@ for r in sorted(rd('routes.txt'), key=lambda r: (r['route_type'], r['route_short
     s, ag = r['route_short_name'], agency.get(r['agency_id'], '')
     nice = {'3B': '3bis', '7B': '7bis'}.get(s, s)
     name = 'Métro ' + nice if k == 'subway' else ('RER ' + s if ag == 'RER' else 'TER ' + s if ag == 'TER' else 'Ligne ' + s) if k == 'commuter' else 'Funiculaire de Montmartre' if r['route_type'] == '7' else 'Tram ' + s if s[:1] == 'T' else s
+    if OTHER: rix[r['route_id']] = len(routes); routes.append([r['route_id'], k, s, '#' + r['route_color'].upper(), int(r['cars'])]); continue
     rix[r['route_id']] = len(routes); routes.append([r['route_id'], k, name, '#' + (r['route_color'] or '777777').upper(), CARS.get(s, 5) if k == 'subway' else 2 if s[:1] == 'T' else 1])
 trips = {t['trip_id']: (rix[t['route_id']], int(t['direction_id'] or 0), t['shape_id'], t['service_id']) for t in rd('trips.txt') if t['route_id'] in rix}
 log(len(routes), 'lines', len(trips), 'trips')

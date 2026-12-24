@@ -1,0 +1,426 @@
+{
+  "v": 1,
+  "id": "vienna",
+  "name": "Vienna",
+  "title": "Living Vienna",
+  "region": "Vienna and its surroundings",
+  "description": "A miniature Vienna that runs on the real city's data, from the vineyards of Grinzing to the airport at Schwechat.",
+  "tz": "Europe/Vienna",
+  "center": {
+    "lat": 48.2084,
+    "lon": 16.3731
+  },
+  "bounds": {
+    "south": 48.085,
+    "west": 16.18,
+    "north": 48.33,
+    "east": 16.6
+  },
+  "air": {
+    "lat": 48.11,
+    "lon": 16.57,
+    "nm": 40
+  },
+  "airport": {
+    "icao": "LOWW",
+    "iata": "VIE",
+    "name": "Vienna International",
+    "lat": 48.1103,
+    "lon": 16.5697,
+    "groundM": 183,
+    "geoidM": 44,
+    "runways": [
+      [
+        "11",
+        48.122798919677734,
+        16.53339958190918,
+        "29",
+        48.10900115966797,
+        16.575599670410156
+      ],
+      [
+        "16",
+        48.11980056762695,
+        16.57819938659668,
+        "34",
+        48.088600158691406,
+        16.591299057006836
+      ]
+    ]
+  },
+  "view": {
+    "open": {
+      "x": -230,
+      "z": -11,
+      "dist": 3600,
+      "az": 330,
+      "tilt": 30
+    },
+    "openPhone": {
+      "x": -230,
+      "z": -11,
+      "dist": 4800,
+      "az": 330,
+      "tilt": 33
+    }
+  },
+  "places": [
+    [
+      "Innere Stadt",
+      {
+        "x": -230,
+        "z": -11,
+        "dist": 3600,
+        "az": 330,
+        "tilt": 34
+      }
+    ],
+    [
+      "Whole city",
+      {
+        "x": 512,
+        "z": 44,
+        "dist": 26000,
+        "az": 0,
+        "tilt": 50
+      }
+    ],
+    [
+      "St. Stephen's Cathedral",
+      {
+        "x": 0,
+        "z": -11,
+        "dist": 900,
+        "az": 330,
+        "tilt": 28
+      }
+    ],
+    [
+      "Hofburg & Heldenplatz",
+      {
+        "x": -638,
+        "z": 211,
+        "dist": 1300,
+        "az": 40,
+        "tilt": 30
+      }
+    ],
+    [
+      "Rathaus & Parliament",
+      {
+        "x": -1046,
+        "z": -156,
+        "dist": 1300,
+        "az": 270,
+        "tilt": 28
+      }
+    ],
+    [
+      "State Opera & Karlsplatz",
+      {
+        "x": -230,
+        "z": 767,
+        "dist": 1400,
+        "az": 0,
+        "tilt": 32
+      }
+    ],
+    [
+      "Museum quarter",
+      {
+        "x": -935,
+        "z": 467,
+        "dist": 1100,
+        "az": 30,
+        "tilt": 32
+      }
+    ],
+    [
+      "Schönbrunn Palace",
+      {
+        "x": -4518,
+        "z": 2878,
+        "dist": 2200,
+        "az": 180,
+        "tilt": 28
+      }
+    ],
+    [
+      "Belvedere",
+      {
+        "x": 549,
+        "z": 1656,
+        "dist": 1500,
+        "az": 200,
+        "tilt": 28
+      }
+    ],
+    [
+      "Prater & Riesenrad",
+      {
+        "x": 1810,
+        "z": -878,
+        "dist": 1600,
+        "az": 60,
+        "tilt": 24
+      }
+    ],
+    [
+      "Danube City",
+      {
+        "x": 2960,
+        "z": -2678,
+        "dist": 2200,
+        "az": 300,
+        "tilt": 18
+      }
+    ],
+    [
+      "Danube Island",
+      {
+        "x": 2589,
+        "z": -2178,
+        "dist": 4500,
+        "az": 310,
+        "tilt": 26
+      }
+    ],
+    [
+      "Naschmarkt",
+      {
+        "x": -712,
+        "z": 1100,
+        "dist": 1300,
+        "az": 60,
+        "tilt": 32
+      }
+    ],
+    [
+      "Main station",
+      {
+        "x": 364,
+        "z": 2600,
+        "dist": 1700,
+        "az": 20,
+        "tilt": 32
+      }
+    ],
+    [
+      "Votivkirche & university",
+      {
+        "x": -1046,
+        "z": -733,
+        "dist": 1200,
+        "az": 20,
+        "tilt": 30
+      }
+    ],
+    [
+      "Augarten",
+      {
+        "x": 178,
+        "z": -1900,
+        "dist": 1700,
+        "az": 0,
+        "tilt": 34
+      }
+    ],
+    [
+      "Zentralfriedhof",
+      {
+        "x": 4963,
+        "z": 6268,
+        "dist": 3200,
+        "az": 0,
+        "tilt": 36
+      }
+    ],
+    [
+      "Seestadt Aspern",
+      {
+        "x": 10008,
+        "z": -1900,
+        "dist": 2400,
+        "az": 0,
+        "tilt": 32
+      }
+    ],
+    [
+      "Grinzing & the vineyards",
+      {
+        "x": -2307,
+        "z": -5290,
+        "dist": 3000,
+        "az": 320,
+        "tilt": 22
+      }
+    ],
+    [
+      "Kahlenberg",
+      {
+        "x": -2604,
+        "z": -7401,
+        "dist": 3600,
+        "az": 330,
+        "tilt": 18
+      }
+    ],
+    [
+      "Vienna airport",
+      {
+        "x": 13865,
+        "z": 10269,
+        "dist": 7000,
+        "az": 20,
+        "tilt": 34
+      }
+    ]
+  ],
+  "text": {
+    "searchHint": "Try “Stephansplatz”, “U1”, “Tram 71” or “Mariahilfer Straße”.",
+    "welcome": "The planes, the boats on the Danube and the WienMobil bikes here are live. U-Bahn, tram and S-Bahn trains run to the published timetable, moved by the delays Wiener Linien reports.",
+    "about": "Planes, boats and bike stations are shown where they were last reported. U-Bahn and tram trains follow the published timetable, shifted by the delay Wiener Linien reports for them; nobody publishes their exact positions. S-Bahn and long-distance trains follow the timetable alone. The sun and the weather follow the real ones.",
+    "form": "Streets and trees are OpenStreetMap. In the north-east, roofs are the City of Vienna's own survey; elsewhere heights come from Overture Maps, and about four in ten are estimated, mostly small houses. Colours, windows, roof details and street lamps are stylised.",
+    "buildingCore": "Form: Stadt Wien (CC BY 4.0) or Overture Maps",
+    "buildingRest": "Form: Overture Maps",
+    "vehicles": {
+      "subway": "U-Bahn",
+      "lightrail": "Tram",
+      "commuter": "Train",
+      "vessel": "Boat",
+      "ferry": "Boat"
+    },
+    "bikeshare": "WienMobil bikes",
+    "layers": {
+      "rail": "U-Bahn & tram",
+      "commuter": "S-Bahn & trains",
+      "sea": "Boats on the Danube",
+      "traffic": "Street traffic",
+      "weatheralerts": "GeoSphere warnings",
+      "transitalerts": "Wiener Linien disruptions",
+      "bikes": "WienMobil bikes",
+      "infra": "Satellites overhead"
+    },
+    "groups": {
+      "Harbor & sky": "River & sky"
+    },
+    "standing": "An independent experiment. Not affiliated with or endorsed by any data provider. Not for navigation, safety or travel decisions.",
+    "layersOff": [
+      "bus",
+      "groundwater",
+      "buoys",
+      "marine",
+      "cameras",
+      "roads",
+      "speed",
+      "construction",
+      "ev",
+      "crashes",
+      "counters",
+      "sports",
+      "stage",
+      "culture",
+      "community",
+      "venues",
+      "art",
+      "311",
+      "dev",
+      "meetings",
+      "outages",
+      "safety"
+    ],
+    "more": [
+      "Click a train, a boat or a plane and choose Ride along to travel behind it.",
+      "Press U to see the U-Bahn running under the streets.",
+      "The time panel sets the light to any hour, so you can see the Ringstraße at dusk."
+    ],
+    "credits": [
+      "Trains and stations: ",
+      [
+        "Wiener Linien",
+        "https://www.wienerlinien.at/en/open-data"
+      ],
+      " and ",
+      [
+        "ÖBB-Personenverkehr",
+        "https://data.oebb.at/"
+      ],
+      " (CC BY 4.0). Buildings: Stadt Wien, ",
+      [
+        "data.wien.gv.at",
+        "https://data.wien.gv.at"
+      ],
+      " (CC BY 4.0), ",
+      [
+        "Overture Maps",
+        "https://overturemaps.org/"
+      ],
+      " and © ",
+      [
+        "OpenStreetMap contributors",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      " (ODbL). Elevation: Mapzen Terrain Tiles on AWS Open Data. Bikes: WienMobil Rad by nextbike. Aircraft: ",
+      [
+        "adsb.fi",
+        "https://adsb.fi/"
+      ],
+      " and ",
+      [
+        "adsb.lol",
+        "https://adsb.lol/"
+      ],
+      " (ODbL). Weather: ",
+      [
+        "Open-Meteo",
+        "https://open-meteo.com/"
+      ],
+      " (CC BY 4.0) and ",
+      [
+        "GeoSphere Austria",
+        "https://www.geosphere.at/"
+      ],
+      " (CC BY 4.0). Science: ",
+      [
+        "iNaturalist",
+        "https://www.inaturalist.org/"
+      ],
+      " and CelesTrak. "
+    ]
+  },
+  "centerLine": "white",
+  "units": "metric",
+  "seaMax": [
+    275,
+    24
+  ],
+  "labels": {
+    "squares": "platz$|^Graben$|^Am Hof$",
+    "water": [
+      [
+        "Danube",
+        2218,
+        -2789,
+        40
+      ],
+      [
+        "New Danube",
+        2812,
+        -3067,
+        26
+      ],
+      [
+        "Old Danube",
+        4221,
+        -2734,
+        22
+      ],
+      [
+        "Danube Canal",
+        326,
+        -511,
+        9
+      ]
+    ]
+  }
+}
